@@ -1,5 +1,4 @@
 "use client"
-
 import { addToBag } from "@/app/actions/addProductToBag";
 import { Product, Toast } from "@/app/utils/interfaces";
 import { Button } from "@/components/ui/button"

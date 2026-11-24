@@ -1,8 +1,9 @@
 import { Product } from "@/app/utils/interfaces";
 import DisplayProducts from "./DisplayProducts";
 import ProductsClientAsideNav from "./ProductsClientAsideNav";
-import ProductsPageStatesContextProvider from "@/app/contexts/productsPageStatesContext/ProductsPageStatesContextProvider";
+
 import DrawerOpenButton from "./DrawerOpenButton";
+import { ProductsPageStatesContextProvider } from "@/app/contexts/productsPageStatesContext/ProductsPageStatesContext";
 
 type GroupPropsTypes = {
   decodedParams: string[];
@@ -13,14 +14,14 @@ const Products = async ({productsByAudience, decodedParams }: GroupPropsTypes) =
   const urlPath = decodedParams?.join("/").toLocaleLowerCase();
 
   return (
-    <section className="relative ">
+    <section className="relative">
       {/* Filter drawer open button for mobile view*/}
       <ProductsPageStatesContextProvider>
         <div className="block md:hidden">
           <DrawerOpenButton />
         </div>
 
-        <div className="w-full flex gap-2 z-30">
+        <div className="w-full flex items-start gap-2 z-30 relative">
           {/* Filtered Area */}
           <ProductsClientAsideNav decodedParams={decodedParams} />
 

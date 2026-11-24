@@ -1,20 +1,15 @@
 import dbConnect from "@/lib/dbConnect";
+import { NextRequest } from "next/server";
 
-export async function POST(req: Request) { 
+export async function GET(req: NextRequest) { 
   try {
-    const body = await req.json();
-    const { subCategory, targetAudience} = body;
-
-    const finalSubCategory = subCategory
-        ?.replace(/-&-/g, ' & ') 
-        ?.replace(/-/g, ' ')  
-        ?.replace(/T Shirts/gi, 'T-Shirts')
-        ?.replace(/T shirt/gi, 'T-shirt') 
-        ?.replace(/3 piece/gi, '3-piece'); 
-        
+    const searchParams = req.nextUrl.searchParams;
+    const categorySlug = searchParams.get("categorySlug") as string;
+    const targetAudience = searchParams.get("targetAudience") as string;
+    
     const pipeline = [
       //  match
-      { $match: { targetAudience: targetAudience, subCategory: finalSubCategory } },
+      { $match: { targetAudience, categorySlug } },
 
       //  size normalize
       {
@@ -95,6 +90,7 @@ export async function POST(req: Request) {
 
 
     const countProductSizeBased = await dbConnect("products").aggregate(pipeline).toArray();
+    console.log(countProductSizeBased);
     
     return Response.json( countProductSizeBased );
 

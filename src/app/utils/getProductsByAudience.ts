@@ -13,8 +13,6 @@ const fetchCachedProducts = unstable_cache(
         res?.length > 0 
         ? res.map(({_id, ...res}) => ({...res, _id : _id.toString()})) as Product[]
         : null );
-
-      console.log(productsByAudience);
       
       return productsByAudience;
   },

@@ -3,51 +3,25 @@ import Image from "next/image";
 import Link from "next/link";
 import QuickViewDialog from "../QuickViewDialog/QuickViewDialog";
 import { Product } from "@/app/utils/interfaces";
-import { useProductsPageStates } from "@/app/contexts/productsPageStatesContext/useProductsPageStates";
+import { useProductsPageStates } from "@/app/contexts/productsPageStatesContext/ProductsPageStatesContext";
+
 type ParamsTypes = {
   productsByAudience : Product[];
   urlPath : string;
 }
 const DisplayProducts = ({productsByAudience, urlPath}: ParamsTypes) => {
   
-  const { sizes,price,colors,inStock} = useProductsPageStates();
-
-    function normalizeSize(size: string | string[]): string[] {
-    if (Array.isArray(size)) {
-      return size;
-    }
-    if (typeof size === "string" && size.trim() !== "") {
-      return [size];
-    }
-    return []; // empty হলে খালি array ফেরত দিবে
-    }
+  const { filterByProductSize,filterByProductprice,filterByProductColors,filterProductIsStock} = useProductsPageStates();
 
   const filteredProducts = productsByAudience?.filter((product: Product) => {
-  // price filter
-  const matchPrice =
-    price ? product.price <= parseInt(price) : true;
 
-  // size filter (যদি product.size string[] হয় → some দিয়ে চেক করবো, 
-  // যদি শুধু string হয় → includes দিয়ে)
-  const matchSize =
-    sizes.length > 0
-      ? normalizeSize(product.size).some((s) => sizes.includes(s)) : true;
-
-  // inStock filter (inStock যেহেতু string | number | boolean → প্রথমে normalize করতে হবে)
-  let isAvailable: boolean = false;
-  if (typeof product.inStock === "boolean") {
-    isAvailable = product.inStock;
-  } else if (typeof product.inStock === "number") {
-    isAvailable = product.inStock > 0;
-  } else if (typeof product.inStock === "string") {
-    isAvailable = product.inStock.toLowerCase() === "true" || product.inStock !== "0";
-  }
-
-  const matchAvailability = inStock ? isAvailable : true;
-
-  // color filter
-  const matchColor =
-    colors.length > 0 ? colors.some((c) => product.color.includes(c)) : true;
+    const matchPrice = filterByProductprice ? product.price <= filterByProductprice : true;
+  
+    const isAvailable = product.inStock > 0 ? true : false;
+    const matchAvailability = filterProductIsStock ? isAvailable : true;
+    
+    const matchSize = filterByProductSize.length > 0 ? product?.size.some((s) => filterByProductSize.includes(s)) : true;
+    const matchColor = filterByProductColors.length > 0 ? filterByProductColors.some((c) => product.color.includes(c)) : true;
 
   return matchPrice && matchSize && matchAvailability && matchColor;
 });

@@ -1,5 +1,4 @@
-"use client"
-
+"use client";
 import { useState } from "react";
 import { Product, Toast } from "@/app/utils/interfaces";
 import { Button } from "@/components/ui/button";
@@ -7,13 +6,16 @@ import { Minus, Plus } from "lucide-react";
 import { addToBag } from "@/app/actions/addProductToBag";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { useCart } from "@/app/hooks/useCart";
 
 const ProductDetails = ({product} : {product : Product}) => {
-  console.log(product);
-  
+    const { refreshCart } = useCart();
+    const pathname = usePathname();
+    const router = useRouter();
     const [addToBagProcessing, setAddToBagProcessing] = useState<boolean>(false);
     const [orderQuantity, setorderQuantity] = useState<number>(1);
     const [selectedSizeOfProduct, setSelectedSizeOfProduct] = useState<string>("");
+
      const handleOrderQuantityControll = (param : "plus" | "minus") =>{
       if (param === "plus") {
         // when input field is NaN(empty), the condition will apply
@@ -24,8 +26,6 @@ const ProductDetails = ({product} : {product : Product}) => {
       }
     };
 
-    const pathname = usePathname();
-    const router = useRouter();
     const handleAddToBag = async(product:Product) =>{
       setAddToBagProcessing(true);
       const payload = {
@@ -39,7 +39,7 @@ const ProductDetails = ({product} : {product : Product}) => {
       };
 
       const res = await addToBag(payload);
-
+      if(res.acknowledged) await refreshCart();
       if (res?.error === "UNAUTHORIZED") {
         router.push(
           `/account/auth?mode=login&callbackUrl=${encodeURIComponent(pathname)}`
@@ -79,8 +79,8 @@ const ProductDetails = ({product} : {product : Product}) => {
           <div className="flex flex-col w-3/5 md:w-2/3">
             <label className="text-start">Size:</label>
             <select
-              value={selectedSizeOfProduct} // বর্তমান স্টেট-এর সাথে মান বাইন্ড করা
-              onChange={(e) => setSelectedSizeOfProduct(e.target.value)} // onChange ইভেন্ট হ্যান্ডলার যুক্ত করা
+              value={selectedSizeOfProduct} 
+              onChange={(e) => setSelectedSizeOfProduct(e.target.value)}
               className="py-0 pl-2 h-8 md:h-10 font-semibold text-lg border-gray-400 border-2"
             >
               <option value="" disabled className="text-gray-400">
@@ -113,7 +113,7 @@ const ProductDetails = ({product} : {product : Product}) => {
             <span>Rating:</span>
             <span>{product?.rating}</span>
         </div>
-        <Button disabled={addToBagProcessing} 
+        <Button disabled={addToBagProcessing || product?.inStock <= 0} 
           onClick={() => handleAddToBag(product)}
           buttonSize="sm" type="submit" className="w-full rounded-none text-black hover:text-white bg-inherit hover:bg-orange-400 p-4 border-[1px] border-solid border-black mt-2">
           ADD TO BAG

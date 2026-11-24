@@ -1,7 +1,6 @@
 "use server"
 import dbConnect from "@/lib/dbConnect";
 import { OrderedDataype } from "../utils/interfaces";
-import { revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 
 type OrderResponseType = {

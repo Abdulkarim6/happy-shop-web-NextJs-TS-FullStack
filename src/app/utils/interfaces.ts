@@ -2,7 +2,7 @@
 import { StaticImageData } from "next/image";
 import Swal from "sweetalert2";
 
-export interface Product {
+export type Product = {
   name: string;
   subCategory: string;
 
@@ -17,8 +17,8 @@ export interface Product {
   targetAudience: string;
   size: string[];
   price: number;
-  inStock: string | number | boolean;
-  rating: string | number | boolean;
+  inStock: number;
+  rating: number;
   image: string;
   color: string;
   ageGroup?: string

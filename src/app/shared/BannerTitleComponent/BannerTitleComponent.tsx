@@ -4,7 +4,6 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { TextPlugin } from "gsap/TextPlugin";
 import { SplitText } from "gsap/SplitText";
-import { usePathname } from "next/navigation";
 gsap.registerPlugin(SplitText, TextPlugin);
 
 type Props = {
@@ -13,9 +12,7 @@ type Props = {
 };
 
 const BannerTitleComponent = ({ title, subTitle }: Props) => {
-  const path = usePathname(); //like: /categories/men
   
-
   useGSAP(() => {
     const titleSplit = SplitText.create(".titleClass", { type: "words, chars" });
     const subtitleSplit = SplitText.create(".subTitleClass", { type: "words, chars", });

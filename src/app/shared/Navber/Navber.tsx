@@ -12,7 +12,7 @@ const Navber = async () => {
   const categoriesForAll = categoriesRes?.status === "fulfilled" ? categoriesRes?.value : [];
 
   return (
-    <div className="sticky top-0 w-full z-50 flex justify-between items-center !pr-3 p-1 bg-slate-100">
+    <div className="sticky top-0 w-full h-[46px] z-50 flex justify-between items-center !pr-3 p-1 bg-slate-100">
       <div className="flex items-center">
         {/*-----Menu part for Mobile----- */}
         <MobileMenu categoriesForAll={categoriesForAll} />
