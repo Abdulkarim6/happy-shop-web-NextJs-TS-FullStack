@@ -67,6 +67,7 @@ const ProductsCartMenu = ({ orderedProducts }: ParamsType) => {
                   src={order?.productImg}
                   height={150}
                   width={120}
+                  style={{width:"auto", height:"auto"}}
                 />
                 <div className="ml-3">
                   <Link

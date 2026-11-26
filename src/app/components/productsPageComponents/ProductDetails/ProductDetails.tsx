@@ -31,7 +31,7 @@ const ProductDetails = ({product} : {product : Product}) => {
       const payload = {
        status:"Pending",
        productId: product?._id,
-       productName: product?.name,
+       productName: product?.productName,
        productImg:product?.image,
        productQuantity: orderQuantity,
        productQsize: selectedSizeOfProduct,
@@ -60,7 +60,7 @@ const ProductDetails = ({product} : {product : Product}) => {
     
     return (
       <div className="py-5 px-1">
-        <h2 className="text-2xl">{product?.name}</h2>
+        <h2 className="text-2xl">{product?.productName}</h2>
         <h4 className="text-lg my-5">TK {product?.price}.00</h4>
         <div className="flex items-center justify-between gap-2 w-full">
           <div className="flex flex-col w-2/5 md:w-1/3">

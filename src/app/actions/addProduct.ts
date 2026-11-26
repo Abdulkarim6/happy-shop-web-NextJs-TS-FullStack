@@ -33,10 +33,10 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
       })
 
         const rawData = {
-          name: formData.get("name"),
+          productName: formData.get("productName"),
           description: formData.get("description"),
           brand: formData.get("brand"),
-          subCategory: formData.get("subCategory"),
+          categorySlug: formData.get("categorySlug"),
           targetAudience: formData.get("targetAudience"),
 
           // size array → comma separated input ধরে split

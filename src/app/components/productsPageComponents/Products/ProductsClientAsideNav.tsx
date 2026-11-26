@@ -97,8 +97,8 @@ const ProductsClientAsideNav = ({decodedParams} : GroupPropsTypes) => {
             className={`fixed md:sticky top-11 pb-2 left-0 z-40 
               w-3/5 md:w-1/5 
               h-screen md:h-fit md:max-h-[calc(100vh-70px)] 
-              overflow-y-auto
-              bg-red-500 p-3 transform transition-transform duration-300 ease-in-out
+              overflow-y-auto bg-slate-100
+              transform transition-transform duration-300 ease-in-out
               ${productFilterNavForMobile ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
           >
             <div className="hidden md:block">

@@ -33,7 +33,7 @@ const FIlterFieldsClient = ({categoriesForAll}:{categoriesForAll:CategoriesForAl
             </SelectContent>
            </Select>
 
-           <Select name="subCategory" value={selectedSubCategory} disabled={!audience} onValueChange={(e) => setSelectedSubCategory(e)}>
+           <Select name="categorySlug" value={selectedSubCategory} disabled={!audience} onValueChange={(e) => setSelectedSubCategory(e)}>
             <SelectTrigger className="w-full border-slate-500" size='sm'>
              <SelectValue placeholder="Select a option" />
             </SelectTrigger>
@@ -41,7 +41,7 @@ const FIlterFieldsClient = ({categoriesForAll}:{categoriesForAll:CategoriesForAl
              <SelectGroup>
               <SelectLabel>Sub Category</SelectLabel>
               {subcategory?.map((single, i) =>(
-                <SelectItem key={i} value={single?.subCategory}>{single?.subCategory}</SelectItem>
+                <SelectItem key={i} value={single?.categorySlug}>{single?.categorySlug}</SelectItem>
               ))}
             </SelectGroup>
             </SelectContent>

@@ -49,7 +49,7 @@ const DisplayProducts = ({productsByAudience, urlPath}: ParamsTypes) => {
                   href={`/categories/${urlPath}/${product?._id}`}
                 >
                   <h3 className="text-sm md:text-xl text-center font-medium my-2">
-                    {product?.name}
+                    {product?.productName}
                   </h3>
                 </Link>
                

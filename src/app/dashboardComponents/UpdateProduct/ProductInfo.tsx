@@ -27,7 +27,7 @@ const ProductInfo = async({productid}:{productid:string}) => {
 
         <div className="w-full md:w-1/2">
           <div className="py-5 px-1">
-            <h2 className="text-2xl">{product?.name}</h2>
+            <h2 className="text-2xl">{product?.productName}</h2>
             <h4 className="text-lg my-3">TK {product?.price}.00</h4>
             <div className="flex flex-col w-2/5 md:w-1/3">
               <label className="text-start">
@@ -66,7 +66,7 @@ const ProductInfo = async({productid}:{productid:string}) => {
         </div>
       </div>
       <div className='flex flex-col md:flex-row space-x-20'>
-        <h4 className="text-lg">Sub Category:{` `+ product?.subCategory}</h4>
+        <h4 className="text-lg">Sub Category:{` `+ product?.categorySlug}</h4>
         <h4 className="text-lg">Target Audience:{` `+ product?.targetAudience}</h4>
        <h4 className="text-lg">Colors:{` `+ product?.color}</h4>
        <DateTime date={product?.DateAdded?.toString()}/>

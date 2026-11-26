@@ -54,7 +54,7 @@ export const categoriesForAllArray = async () => {
 // categoriesForAll = ['shirts', 'pants', 'tops', 'watches'];
 // categoriesByAudience = ['shirts', 'pants'];
 // categoryByAudience = ['shirts'];
-// subCategory = shirts.shirt_1;
+// categorySlug = shirts.shirt_1;
 
 
 // পুরো পাথ বা রাউট সেগমেন্ট:

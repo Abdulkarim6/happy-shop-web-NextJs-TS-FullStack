@@ -90,7 +90,7 @@ export async function GET(req: NextRequest) {
 
 
     const countProductSizeBased = await dbConnect("products").aggregate(pipeline).toArray();
-    console.log(countProductSizeBased);
+    // console.log(countProductSizeBased);
     
     return Response.json( countProductSizeBased );
 

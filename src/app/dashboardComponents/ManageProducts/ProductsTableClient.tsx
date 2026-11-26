@@ -14,7 +14,7 @@ const ProductsTableClient = ({allProductsOfCategories}:{allProductsOfCategories 
     const productLimit = 30;
     const filteredProducts = allProductsOfCategories?.filter(item => {
       const matchAudience = audience ? item.targetAudience?.toLowerCase() === audience?.toLowerCase() : true;
-      const matchSubCategory = selectedSubCategory ? item.subCategory?.toLowerCase() === selectedSubCategory?.toLowerCase() : true;
+      const matchSubCategory = selectedSubCategory ? item.categorySlug?.toLowerCase() === selectedSubCategory?.toLowerCase() : true;
     
       return matchAudience && matchSubCategory;
     });
@@ -66,13 +66,13 @@ const ProductsTableClient = ({allProductsOfCategories}:{allProductsOfCategories 
             <TableRow key={product._id}>
               <TableCell>
                 <Image
-                  alt={product.name}
+                  alt={product.productName}
                   src={product.image}
                   height={70}
                   width={50}
                 />
               </TableCell>
-              <TableCell className="font-medium">{product.name}</TableCell>
+              <TableCell className="font-medium">{product.productName}</TableCell>
               <TableCell>{product.targetAudience}</TableCell>
               <TableCell>
                 {typeof product.inStock === "boolean"

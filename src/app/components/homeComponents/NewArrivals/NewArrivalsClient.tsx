@@ -23,7 +23,7 @@ const NewArrivalsClient = ({arrivalsProducts}:{arrivalsProducts: Product[]}) => 
             {arrivalsProducts?.map((product, index) => (
               <CarouselItem key={index} className="pl-1 md:basis-1/3 lg:basis-1/4">
                 <Link
-                     href={`/productDetails/${product?.subCategory?.split(" ").join("-")}/${product?._id}`}
+                     href={`/productDetails/${product?.categorySlug?.split(" ").join("-")}/${product?._id}`}
                 >
                 <div className="p-0">
                   <Card className="p-0 rounded-none">

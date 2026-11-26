@@ -10,7 +10,7 @@ const AddProductCient = ({categoriesForAll}:{categoriesForAll: CategoriesForAllT
     const initialState = { message: "", acknowledged: "", insertedId: "" };
     const [state, formAction, isPanding] = useActionState(addProduct, initialState);
 
-    const [targetAudience, setTargetAudience] = useState<null | string>(null);
+    const [targetAudience, setTargetAudience] = useState<string>("");
     const [selectedSubCategory, setSelectedSubCategory] = useState("");
     
     useEffect(() => {

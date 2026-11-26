@@ -33,4 +33,4 @@ export async function getProductsByAudience(decodedParams: string[]) {
 }
 
 // collation({locale:"en", strength:2}) 👉 match feild with case insensetive
-// project({ targetAudience: 0, subCategory: 0}) 👉 documents fetch excludes these feilds
+// project({ targetAudience: 0, categorySlug: 0}) 👉 documents fetch excludes these feilds

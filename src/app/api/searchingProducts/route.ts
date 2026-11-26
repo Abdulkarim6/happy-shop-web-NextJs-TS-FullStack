@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
       const collection = dbConnect("products");
 
     if (queryFor) {
-        const query = { subCategory : { $regex : `^${safeQuery}`, $options:"i" }}; // 'i' means Case-Insensitive
+        const query = { categorySlug : { $regex : `^${safeQuery}`, $options:"i" }}; // 'i' means Case-Insensitive
         
         const res = await collection.find(query).toArray();
         return Response.json( res );

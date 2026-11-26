@@ -2,28 +2,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, } from "@/components/ui/select"
-import { CategoriesForAllType } from '@/app/utils/interfaces';
+import { CategoriesByAudienceType, CategoriesForAllType } from '@/app/utils/interfaces';
 
 type paramsType = {
   categoriesForAll: CategoriesForAllType[];
   selectedSubCategory:string;
   setSelectedSubCategory:React.Dispatch<React.SetStateAction<string>>
-  targetAudience:string | null;
-  setTargetAudience:React.Dispatch<React.SetStateAction<string | null>>
+  targetAudience:string;
+  setTargetAudience:React.Dispatch<React.SetStateAction<string>>
 }
 
 const FormOfProductFields = ({selectedSubCategory, targetAudience, setTargetAudience,setSelectedSubCategory, categoriesForAll}:paramsType) => {
-    
-    let subcategory;
-    if (targetAudience === "men") {
-       subcategory = categoriesForAll[0]?.men;
-      } else if(targetAudience === "women"){
-        subcategory = categoriesForAll[1]?.women;
-      } else if(targetAudience === "kids"){
-        subcategory = categoriesForAll[2]?.kids;
-      } else if(targetAudience === "accessories"){
-        subcategory = categoriesForAll[3]?.accessories;
-    };
+  const category = categoriesForAll?.find((c: CategoriesForAllType) => c?.targetAudience === targetAudience )?.[targetAudience as keyof CategoriesForAllType] as CategoriesByAudienceType[];
 
     const colorsArr = [
       { name: "Black", bg: "bg-black" }, { name: "Red", bg: "bg-red-500" },
@@ -67,7 +57,7 @@ const FormOfProductFields = ({selectedSubCategory, targetAudience, setTargetAudi
         
         <div className="space-y-2 mb-2">
           <Label htmlFor="targetAudience">Target Audience</Label>
-          <Select name="targetAudience" value={targetAudience || undefined}  onValueChange={(e) => setTargetAudience(e)}>
+          <Select name="targetAudience" value={targetAudience ?? ""}  onValueChange={(e) => setTargetAudience(e)}>
             <SelectTrigger className="w-full border-slate-500">
              <SelectValue placeholder="Select a option" />
             </SelectTrigger>
@@ -82,15 +72,16 @@ const FormOfProductFields = ({selectedSubCategory, targetAudience, setTargetAudi
         </div>
 
         <div className="space-y-2 mb-2">
-          <Label htmlFor="subCategory">Sub Category: Enable after select for audience</Label>
-          <Select name="subCategory" value={selectedSubCategory} disabled={!targetAudience} onValueChange={(e) => setSelectedSubCategory(e)}>
+          <Label htmlFor="categorySlug">Sub Category: Enable after select for audience</Label>
+          <Select name="categorySlug" value={selectedSubCategory} disabled={!targetAudience} onValueChange={(e) => setSelectedSubCategory(e)}>
             <SelectTrigger className="w-full border-slate-500">
              <SelectValue placeholder="Select a option" />
             </SelectTrigger>
             <SelectContent >
              <SelectGroup>
-              {subcategory?.map((single, i) =>(
-                <SelectItem key={i} value={single?.subCategory}>{single?.subCategory}</SelectItem>
+              {
+                category?.map((single, i) =>(
+                  <SelectItem key={i} value={single?.categorySlug}>{single?.categoryTitle}</SelectItem>
               ))}
             </SelectGroup>
           </SelectContent>

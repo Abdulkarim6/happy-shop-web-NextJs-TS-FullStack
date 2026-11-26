@@ -38,7 +38,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
       const payload = {
         status:"Pending",
         productId: product?._id,
-        productName: product?.name,
+        productName: product?.productName,
         productImg: product?.image,
         productQuantity: orderQuantity,
         productQsize: selectedSizeOfProduct,
@@ -87,7 +87,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
                 </div>
                 <div className="w-full md:w-2/5 py-2 md:py-5 px-1">
                   <DialogHeader>
-                    <DialogTitle className="text-2xl">{product?.name}</DialogTitle>
+                    <DialogTitle className="text-2xl">{product?.productName}</DialogTitle>
                     <h4 className="text-xl my-3 text-start">TK {product?.price}.00</h4>
                      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2 w-full">
                         <div className="flex flex-col w-2/5 md:w-1/3">
@@ -119,7 +119,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
                       </div>
                    </DialogHeader>
                   <DialogFooter className="flex !flex-col mt-10 gap-2">
-                    <Link href={`/productDetails/${product?.subCategory?.split(" ").join("-")}/${product?._id}`} className="w-full rounded-none h-7 md:h-10 text-black hover:text-white bg-inherit hover:bg-black p-0 md:p-2 text-center font-semibold border border-black">VIEW DETAILS</Link>
+                    <Link href={`/productDetails/${product?.categorySlug?.split(" ").join("-")}/${product?._id}`} className="w-full rounded-none h-7 md:h-10 text-black hover:text-white bg-inherit hover:bg-black p-0 md:p-2 text-center font-semibold border border-black">VIEW DETAILS</Link>
                     <Button disabled={addToBagProcessing} 
                     onClick={() => handleAddToBag(product)}
                     buttonSize="sm" type="submit" className="w-full rounded-none text-black hover:text-white bg-inherit hover:bg-orange-400 p-4 border-[1px] border-solid border-black mt-2">
