@@ -13,7 +13,7 @@ const StylishLooks = () => {
   ];
 
   return (
-    <section className="mb-10 md:mb-16 px-2 md:px-[88px]">
+    <section className="my-5 md:my-10 px-2 md:px-[88px]">
       <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-center mb-3 md:mb-5">
         - Stylish Looks -
       </h2>

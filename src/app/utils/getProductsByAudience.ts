@@ -3,11 +3,9 @@ import { unstable_cache } from "next/cache";
 import { Product } from "./interfaces";
 
 const fetchCachedProducts = unstable_cache(
-  async(decodedParams: string[]) => {
-      if (!decodedParams || decodedParams.length < 2) { return []; }
-
+  async(audience: string, categorySlug: string) => {
       const collection = dbConnect("products");
-      const filterDocuments = { targetAudience: decodedParams[0], categorySlug: decodedParams[1]};
+      const filterDocuments = { targetAudience: audience, categorySlug: categorySlug};
       const res = await collection.find(filterDocuments).collation({locale:"en", strength:2}).toArray();
       const productsByAudience = (
         res?.length > 0 
@@ -19,13 +17,17 @@ const fetchCachedProducts = unstable_cache(
    ["products-by-audience"], 
     {
       revalidate: 3600, 
-      tags: ["products"], 
+      tags: ["products-by-audience"], 
     }
 );
 
 export async function getProductsByAudience(decodedParams: string[]) {
+  if (!decodedParams || decodedParams.length < 2) {
+    return [];
+  }
+
   try {
-    return await fetchCachedProducts(decodedParams);
+    return await fetchCachedProducts(decodedParams[0], decodedParams[1]);
   } catch (error) {
     console.error("Database Error in getAllProducts:", error);
     throw new Error("Failed to load products from database.");
