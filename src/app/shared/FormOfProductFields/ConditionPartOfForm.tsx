@@ -6,32 +6,41 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Label } from '@/components/ui/label';
 import { CategoriesByAudienceType, CategoriesForAllType } from '@/app/utils/interfaces';
 import { Textarea } from '@/components/ui/textarea';
+import { InitialStateType } from '@/app/actions/addProduct';
 
-const ConditionPartOfForm = ({categoriesForAll} : {categoriesForAll: CategoriesForAllType[]}) => {
-        const [targetAudience, setTargetAudience] = useState<string>("");
-        const [selectedCategory, setSelectedCategory] = useState("");
-        const [selectedColors, setSelectedColors] = useState<string[]>([]);
-        const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+const ConditionPartOfForm = ({categoriesForAll, state} : {categoriesForAll: CategoriesForAllType[], state:InitialStateType}) => {
+    const [targetAudience, setTargetAudience] = useState<string>("");
+    const [selectedCategory, setSelectedCategory] = useState("");
+    const [selectedColors, setSelectedColors] = useState<string[]>([]);
+    const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+
+    useEffect(() => {setSelectedSizes([])}, [targetAudience, selectedCategory])
     
-        useEffect(() => {setSelectedSizes([])}, [targetAudience, selectedCategory])
-        
-        const category = categoriesForAll?.find(category => category?.targetAudience === targetAudience)?.[targetAudience as keyof CategoriesForAllType] as CategoriesByAudienceType[];
-        let sizes;
-        if ( ["shirts", "t-shirts", "tops", "stylish-shirt-gowns"].includes(selectedCategory) ) {
-          sizes = ["S", "M", "L", "XL", "XXL"];
-        }
-        else if ( ["panjabis", "pant", "trousers-and-t-shirts", "3-piece-sets"].includes( selectedCategory ) ) {
-          sizes = ["28", "30", "32", "34", "36"];
-        }
-        else if (["sarees", "burqas"].includes(selectedCategory)) {
-          sizes = ["Standard", "Free Size"];
-        }
-        else if (["bags", "watches"].includes(selectedCategory)) {
-          sizes = [];
-        }
-        // if (["tops", "boys", "girls"].includes(selectedCategory)) {
-        //   sizes = ["1Y", "2Y", "3Y", "4Y", "5Y", "6Y", "7Y", "8Y", "9Y", "10Y"];
-        // }
+    const category = categoriesForAll?.find(category => category?.targetAudience === targetAudience)?.[targetAudience as keyof CategoriesForAllType] as CategoriesByAudienceType[];
+    let sizes;
+    if ( ["shirts", "t-shirts", "tops", "stylish-shirt-gowns"].includes(selectedCategory) ) {
+      sizes = ["S", "M", "L", "XL", "XXL"];
+    }
+    else if ( ["panjabis", "pant", "trousers-and-t-shirts", "3-piece-sets"].includes( selectedCategory ) ) {
+      sizes = ["28", "30", "32", "34", "36"];
+    }
+    else if (["sarees", "burqas"].includes(selectedCategory)) {
+      sizes = ["Standard", "Free Size"];
+    }
+    else if (["bags", "watches"].includes(selectedCategory)) {
+      sizes = [];
+    }
+    // if (["tops", "boys", "girls"].includes(selectedCategory)) {
+    //   sizes = ["1Y", "2Y", "3Y", "4Y", "5Y", "6Y", "7Y", "8Y", "9Y", "10Y"];
+    
+    // clear states after an operation whatever success or failed
+    // useEffect(() => {
+    //  if (!state?.message) return
+    //    setTargetAudience("");
+    //    setSelectedCategory("");
+    //    setSelectedColors([]);
+    //    setSelectedSizes([])
+    // }, [state]);
 
     return (
         <>

@@ -4,6 +4,8 @@ import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { revalidateTag } from "next/cache";
 import { getProductsByAudience } from "../utils/getProductsByAudience";
 import { getNewArrivals } from "../utils/getNewArrivals";
+import { Product } from "../utils/interfaces";
+import { validateProductData } from "./productSchema";
 
 cloudinary.config({
   cloud_name:process.env.CLOUDINARY_CLOUD_NAME,
@@ -11,7 +13,7 @@ cloudinary.config({
   api_secret:process.env.CLOUDINARY_API_SECRET
 });
 
-type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string };
+export type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string };
 
 export const addProduct = async(prevState:InitialStateType, formData : FormData) =>{
    let publicId = null;
@@ -31,23 +33,37 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
       const targetAudience = formData.get("targetAudience") as string;
       const categorySlug = formData.get("categorySlug") as string;
 
-      const rawData = {
-        productName: formData.get("productName"),
-        brand: formData.get("brand"),
+      const rawData : Product = {
+        productName: formData.get("productName") as string,
+        brand: formData.get("brand") as string,
         targetAudience,
         categorySlug,
-        description: formData.get("description"),
-        image: uploadedImageData?.secure_url,
-        color: JSON.parse((formData.get("color") as string)),
+        description: formData.get("description") as string,
+        image: uploadedImageData?.secure_url as string,
+        color: JSON.parse((formData.get("color") as string)) as string[],
+        price: Number(formData.get("price")) as number,
+        inStock: Number(formData.get("inStock")) as number,
+
+        size: JSON.parse((formData.get("size") as string)) as string[] | null,
         ageGroup: formData.get("ageGroup") as string | null,
-        DateAdded: new Date(),
-        price: Number(formData.get("price")),
-        size: JSON.parse((formData.get("size") as string)),
-        inStock: Number(formData.get("inStock"))
+        DateAdded: new Date() as Date,
       };
-        
+
+      
+      const validation = validateProductData(rawData);
+
+      console.log(validation , "action file");
+      
+      if (!validation.isValid) {
+          return {
+          acknowledged: false,
+          message: validation.errorMessage,
+          insertedId: "",
+        };
+      }
+      
       const collection = dbConnect("products");
-      const res = await collection.insertOne(rawData);
+      const res = await collection.insertOne(validation.validData);
 
       if(res.acknowledged){
         void Promise.all([

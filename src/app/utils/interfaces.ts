@@ -3,23 +3,23 @@ import { StaticImageData } from "next/image";
 import Swal from "sweetalert2";
 
 export type Product = {
-  productName:string;
-  categorySlug:string;
-  subCategorySlug:string;
-  
-  _id: string;
+  _id?: string;
+  rating?: number;
+  ageGroup?: string | null;
+  DateAdded?: Date | string;
+  isAdmin?:boolean;
+
+  productName: string;
+  categorySlug: string;
+  subCategorySlug?: string;
   description: string;
   brand: string;
   targetAudience: string;
-  size: string[];
+  image: string;
   price: number;
   inStock: number;
-  rating: number;
-  image: string;
-  color: string;
-  ageGroup?: string
-  DateAdded: string;
-  isAdmin?:boolean;
+  size: string[] | null;
+  color: string[];
 }
 
 export interface CategoriesByAudienceType  {
