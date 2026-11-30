@@ -3,7 +3,7 @@ import Products from "@/app/components/productsPageComponents/Products/Products"
 import { categoriesForAllArray } from "@/app/utils/categoriesForAll";
 import CategoriesByAudienceComponent from "@/app/components/productsPageComponents/CategoriesByAudienceComponent/CategoriesByAudienceComponent";
 import { notFound } from "next/navigation";
-import { getProductsByAudience } from "@/app/utils/getProductsByAudience";
+import { getProductsByAudience } from "@/app/utils/products";
 import ProductBlock from "@/app/components/productsPageComponents/ProductDetails/ProductBlock";
 
 const decodeParams = async (values: string[]) => {
@@ -20,7 +20,7 @@ const page = async ({ params, }: { params: Promise<{ category: string[] }>; }) =
     categoriesForAllArray(), getProductsByAudience( decodedParams )
   ])
   const categoriesDataForAll = categoriesDataForAllRes?.status === "fulfilled" ? categoriesDataForAllRes?.value as typeforcategories[] : [];
-  const productsByAudience = productsByAudienceRes?.status === "fulfilled" ? productsByAudienceRes?.value as Product[] || null : [];
+  const productsByAudience = productsByAudienceRes?.status === "fulfilled" ? productsByAudienceRes?.value as Product[] : [];
   
   const categoriesByAudience = categoriesDataForAll.find( (item) => item.targetAudience.toLowerCase() === urlPath ) as typeforcategories;
   

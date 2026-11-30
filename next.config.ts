@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
       fullUrl: true,
     },
   },
+  serverExternalPackages: ["cloudinary"],
 };
 
 export default nextConfig;

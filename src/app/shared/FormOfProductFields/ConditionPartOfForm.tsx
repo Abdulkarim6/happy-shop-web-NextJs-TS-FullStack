@@ -6,7 +6,8 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Label } from '@/components/ui/label';
 import { CategoriesByAudienceType, CategoriesForAllType } from '@/app/utils/interfaces';
 import { Textarea } from '@/components/ui/textarea';
-import { InitialStateType } from '@/app/actions/addProduct';
+
+type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string };
 
 const ConditionPartOfForm = ({categoriesForAll, state} : {categoriesForAll: CategoriesForAllType[], state:InitialStateType}) => {
     const [targetAudience, setTargetAudience] = useState<string>("");
@@ -34,13 +35,13 @@ const ConditionPartOfForm = ({categoriesForAll, state} : {categoriesForAll: Cate
     //   sizes = ["1Y", "2Y", "3Y", "4Y", "5Y", "6Y", "7Y", "8Y", "9Y", "10Y"];
     
     // clear states after an operation whatever success or failed
-    // useEffect(() => {
-    //  if (!state?.message) return
-    //    setTargetAudience("");
-    //    setSelectedCategory("");
-    //    setSelectedColors([]);
-    //    setSelectedSizes([])
-    // }, [state]);
+    useEffect(() => {
+     if (!state?.message) return
+       setTargetAudience("");
+       setSelectedCategory("");
+       setSelectedColors([]);
+       setSelectedSizes([])
+    }, [state]);
 
     return (
         <>

@@ -1,11 +1,17 @@
-import { getProductsByAudience } from '@/app/utils/getProductsByAudience';
+import { getProductsToManage } from '@/app/utils/products';
 import ProductsTableClient from './ProductsTableClient';
 
-const ManageProductsTable = async() => {
-  // const categoriesForAll = await getProductsByAudience();
+type Argu = {
+  currentPage: number;
+  limit: number;
+  targetAudience: string;
+  categorySlug: string;
+};
 
-  // return <ProductsTableClient categoriesForAll={categoriesForAll}/>;
-  return <p>Todo</p>;
+const ManageProductsTable = async({argu}:{argu: Argu}) => {
+  const {products} = await getProductsToManage(argu);
+
+  return <ProductsTableClient products={products} />;
 };
 
 export default ManageProductsTable;

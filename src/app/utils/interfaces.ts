@@ -18,7 +18,7 @@ export type Product = {
   image: string;
   price: number;
   inStock: number;
-  size: string[] | null;
+  size: string[] | [];
   color: string[];
 }
 

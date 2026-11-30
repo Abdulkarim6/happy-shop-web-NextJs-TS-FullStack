@@ -2,7 +2,7 @@
 import dbConnect from "@/lib/dbConnect";
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { revalidateTag } from "next/cache";
-import { getProductsByAudience } from "../utils/getProductsByAudience";
+import { getProductsByAudience } from "../utils/products";
 import { getNewArrivals } from "../utils/getNewArrivals";
 import { Product } from "../utils/interfaces";
 import { validateProductData } from "./productSchema";
@@ -13,7 +13,7 @@ cloudinary.config({
   api_secret:process.env.CLOUDINARY_API_SECRET
 });
 
-export type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string };
+type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string };
 
 export const addProduct = async(prevState:InitialStateType, formData : FormData) =>{
    let publicId = null;
@@ -44,7 +44,7 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
         price: Number(formData.get("price")) as number,
         inStock: Number(formData.get("inStock")) as number,
 
-        size: JSON.parse((formData.get("size") as string)) as string[] | null,
+        size: JSON.parse((formData.get("size") as string)) as string[] | [],
         ageGroup: formData.get("ageGroup") as string | null,
         DateAdded: new Date() as Date,
       };
@@ -67,7 +67,7 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
 
       if(res.acknowledged){
         void Promise.all([
-          revalidateTag("products-by-audience"),
+          revalidateTag("products"),
           revalidateTag("newArrivals"),
         ]);
         void Promise.all([

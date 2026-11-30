@@ -13,7 +13,7 @@ const productSchema = z
     ageGroup: z.string().nullable().optional(),
     DateAdded: z.date(),
     price: z.number().positive("Price must be greater than 0"),
-    size: z.array(z.string()).nullable(),
+    size: z.array(z.string()),
     inStock: z.number().int().nonnegative("Stock cannot be negative"),
   })
   .refine(

@@ -1,4 +1,4 @@
-import { getProductsByAudience } from '@/app/utils/getProductsByAudience';
+import { getProductsByAudience } from '@/app/utils/products';
 import { Product } from '@/app/utils/interfaces';
 import Image from 'next/image';
 import React from 'react';
@@ -44,7 +44,7 @@ const ProductInfo = async({productid}:{productid:string}) => {
             </div>
             <div className="mt-3 mb-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
               <span>Product Code</span>
-              <span>{product?._id.slice(0, 6)}</span>
+              <span>{product?._id?.slice(0, 6)}</span>
             </div>
             <div className="my-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
               <span>Brand</span>
@@ -69,7 +69,7 @@ const ProductInfo = async({productid}:{productid:string}) => {
         <h4 className="text-lg">Sub Category:{` `+ product?.categorySlug}</h4>
         <h4 className="text-lg">Target Audience:{` `+ product?.targetAudience}</h4>
        <h4 className="text-lg">Colors:{` `+ product?.color}</h4>
-       <DateTime date={product?.DateAdded?.toString()}/>
+       <DateTime date={product?.DateAdded?.toString() as string}/>
       </div>
     </div>
     );

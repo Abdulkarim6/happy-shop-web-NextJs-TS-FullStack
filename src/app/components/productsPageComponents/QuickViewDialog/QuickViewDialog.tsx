@@ -37,7 +37,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
       setAddToBagProcessing(true);
       const payload = {
         status:"Pending",
-        productId: product?._id,
+        productId: product?._id as string,
         productName: product?.productName,
         productImg: product?.image,
         productQuantity: orderQuantity,

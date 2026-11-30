@@ -30,7 +30,7 @@ const ProductDetails = ({product} : {product : Product}) => {
       setAddToBagProcessing(true);
       const payload = {
        status:"Pending",
-       productId: product?._id,
+       productId: product?._id as string,
        productName: product?.productName,
        productImg:product?.image,
        productQuantity: orderQuantity,
@@ -95,7 +95,7 @@ const ProductDetails = ({product} : {product : Product}) => {
 
         <div className="my-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
             <span>Product Code</span>
-            <span>{product?._id.slice(0, 6)}</span>
+            <span>{product?._id?.slice(0, 6)}</span>
         </div>
         <div className="my-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
             <span>Brand</span>
