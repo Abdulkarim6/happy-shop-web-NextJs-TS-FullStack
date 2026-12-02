@@ -5,7 +5,7 @@ import { revalidateTag } from "next/cache";
 import { getProductsByAudience } from "../utils/products";
 import { getNewArrivals } from "../utils/getNewArrivals";
 import { Product } from "../utils/interfaces";
-import { validateProductData } from "./productSchema";
+import { validateProductTextFields } from "./productSchema";
 
 cloudinary.config({
   cloud_name:process.env.CLOUDINARY_CLOUD_NAME,
@@ -16,9 +16,38 @@ cloudinary.config({
 type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string };
 
 export const addProduct = async(prevState:InitialStateType, formData : FormData) =>{
-   let publicId = null;
-    try {
-      const file = formData.get("image") as File;
+  let publicId = null;
+  try {
+    const targetAudience = formData.get("targetAudience") as string;
+    const categorySlug = formData.get("categorySlug") as string;
+    const size = formData.get("size") as string | null;
+
+      const rawDataExcludesImg : Omit<Product, "image" | "DateAdded"> = {
+        productName: formData.get("productName") as string,
+        brand: formData.get("brand") as string,
+        targetAudience,
+        categorySlug,
+        description: formData.get("description") as string,
+        color: JSON.parse((formData.get("color") as string)) as string[],
+        price: Number(formData.get("price")) as number,
+        inStock: Number(formData.get("inStock")) as number,
+        size: size ? JSON.parse(size) as string[] : [],
+        ageGroup: formData.get("ageGroup") as string | null,
+      };
+      
+      const validation = validateProductTextFields(rawDataExcludesImg);
+      if (!validation.isValid) {
+          return {
+          acknowledged: false,
+          message: validation.errorMessage,
+          insertedId: "",
+        };
+      }
+
+      const file = formData.get("image") as File | null;
+      if (!file || file.size === 0) {
+        return { acknowledged: false, message: "Product image is required" };
+      }
       const arrayBuffer = await file.arrayBuffer(); // converted file to binary data
       const buffer = Buffer.from(arrayBuffer); // converted Buffer(Chunks) to binary
 
@@ -30,40 +59,13 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
       });
 
       publicId = uploadedImageData?.public_id;
-      const targetAudience = formData.get("targetAudience") as string;
-      const categorySlug = formData.get("categorySlug") as string;
+      const imgURL = uploadedImageData?.secure_url as string;
 
-      const rawData : Product = {
-        productName: formData.get("productName") as string,
-        brand: formData.get("brand") as string,
-        targetAudience,
-        categorySlug,
-        description: formData.get("description") as string,
-        image: uploadedImageData?.secure_url as string,
-        color: JSON.parse((formData.get("color") as string)) as string[],
-        price: Number(formData.get("price")) as number,
-        inStock: Number(formData.get("inStock")) as number,
+      const finalData = {image: imgURL, DateAdded: new Date() as Date, ...validation.validData}
 
-        size: JSON.parse((formData.get("size") as string)) as string[] | [],
-        ageGroup: formData.get("ageGroup") as string | null,
-        DateAdded: new Date() as Date,
-      };
-
-      
-      const validation = validateProductData(rawData);
-
-      console.log(validation , "action file");
-      
-      if (!validation.isValid) {
-          return {
-          acknowledged: false,
-          message: validation.errorMessage,
-          insertedId: "",
-        };
-      }
       
       const collection = dbConnect("products");
-      const res = await collection.insertOne(validation.validData);
+      const res = await collection.insertOne(finalData);
 
       if(res.acknowledged){
         void Promise.all([

@@ -8,12 +8,11 @@ const page = async({params}:{params: Promise<{productid : string}>}) => {
     
     return (
       <div>
-        <h3 className="text-base md:text-xl font-medium">Update Information of the product, ID: {productid}</h3>
-        <h3 className="text-base md:text-xl font-medium">Note: Fill only the input fields for which information you want to update.</h3>
+        <h3 className="inline-block w-fit text-xl md:text-2xl font-semibold items-center mb-2 md:mb-6 bg-linear-to-r from-sky-800 via-pink-600 to-blue-600 bg-clip-text text-transparent" >Note: fill that fields those need to be updated!</h3>
         <Suspense fallback={<Loader />}>
           <UpdateProduct productid={productid} />
         </Suspense>
-        <h3 className="mt-5 text-base md:text-xl font-medium">Current Details of the Product, ID: {productid}</h3>
+        <h3 className="mt-5 text-base md:text-xl font-medium">Current details of this product: {productid}</h3>
         <Suspense>
           <ProductInfo productid={productid} />
         </Suspense>

@@ -1,21 +1,29 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { colorOptions } from '../../dashboardComponents/AddProduct/FeildData';
+import { colorOptions } from './FeildData';
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, } from "@/components/ui/select";
 import { Label } from '@/components/ui/label';
-import { CategoriesByAudienceType, CategoriesForAllType } from '@/app/utils/interfaces';
+import { CategoriesByAudienceType, CategoriesForAllType, Product } from '@/app/utils/interfaces';
 import { Textarea } from '@/components/ui/textarea';
 
-type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string };
+type InitialStateType = { message: string, acknowledged: boolean, insertedId?: string, productId?: string};
+type Props = {
+  categoriesForAll: CategoriesForAllType[];
+  initialData?: Product;
+  state: InitialStateType;
+};
 
-const ConditionPartOfForm = ({categoriesForAll, state} : {categoriesForAll: CategoriesForAllType[], state:InitialStateType}) => {
-    const [targetAudience, setTargetAudience] = useState<string>("");
-    const [selectedCategory, setSelectedCategory] = useState("");
-    const [selectedColors, setSelectedColors] = useState<string[]>([]);
-    const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+const ConditionPartOfForm = ({categoriesForAll, state, initialData} : Props) => {
+  const isEditMode = Boolean(initialData);
+  
+  const [targetAudience, setTargetAudience] = useState<string>(initialData?.targetAudience || "");
+  const [selectedCategory, setSelectedCategory] = useState(initialData?.categorySlug || "");
+  const [selectedColors, setSelectedColors] = useState<string[]>(initialData?.color || []);
+  const [selectedSizes, setSelectedSizes] = useState<string[]>(initialData?.size || []);
+  console.log(selectedSizes);
 
-    useEffect(() => {setSelectedSizes([])}, [targetAudience, selectedCategory])
+    // useEffect(() => {setSelectedSizes([])}, [targetAudience, selectedCategory])
     
     const category = categoriesForAll?.find(category => category?.targetAudience === targetAudience)?.[targetAudience as keyof CategoriesForAllType] as CategoriesByAudienceType[];
     let sizes;
@@ -36,19 +44,21 @@ const ConditionPartOfForm = ({categoriesForAll, state} : {categoriesForAll: Cate
     
     // clear states after an operation whatever success or failed
     useEffect(() => {
-     if (!state?.message) return
-       setTargetAudience("");
-       setSelectedCategory("");
-       setSelectedColors([]);
-       setSelectedSizes([])
-    }, [state]);
+      if (state?.acknowledged && !state?.message && !isEditMode) {
+        setTargetAudience("");
+        setSelectedCategory("");
+        setSelectedColors([]);
+        setSelectedSizes([]);
+      }
+    }, [state, isEditMode]);
 
     return (
         <>
           {/* Target Audience */}
           <div className="space-y-2 mb-2">
             <Label htmlFor="targetAudience">Audience</Label>
-            <Select name="targetAudience" value={targetAudience ?? ""}  onValueChange={(e) => setTargetAudience(e)}>
+            <Select name="targetAudience" value={targetAudience ?? ""}  
+            onValueChange={(e) => {setTargetAudience(e); setSelectedCategory(""); setSelectedSizes([])}}>
               <SelectTrigger className="w-full border-slate-500">
                <SelectValue placeholder="Select an Audience" />
               </SelectTrigger>
@@ -63,7 +73,8 @@ const ConditionPartOfForm = ({categoriesForAll, state} : {categoriesForAll: Cate
           {/* Product Category */}
           <div className="space-y-2 mb-2">
             <Label htmlFor="categorySlug">Category</Label>
-            <Select name="categorySlug" value={selectedCategory} disabled={!targetAudience} onValueChange={(e) => setSelectedCategory(e)}>
+            <Select name="categorySlug" value={selectedCategory} disabled={!targetAudience} 
+            onValueChange={(e) => {setSelectedCategory(e); setSelectedSizes([]);}}>
               <SelectTrigger className={`w-full ${targetAudience ? "border-slate-500" : "border-slate-300"}`}>
                <SelectValue placeholder="Select product category" />
               </SelectTrigger>
@@ -157,7 +168,7 @@ const ConditionPartOfForm = ({categoriesForAll, state} : {categoriesForAll: Cate
           {/* Product Description */}
           <div className="space-y-2 mb-2">
             <Label htmlFor="description">Description</Label>
-            <Textarea name="description" id="description" placeholder="Product Description" className='border-slate-500' />
+            <Textarea name="description" defaultValue={initialData?.description || ""} id="description" placeholder="Product Description" className='border-slate-500' />
           </div>
         </>
     );

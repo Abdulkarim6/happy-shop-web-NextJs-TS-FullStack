@@ -1,58 +1,48 @@
 // "use client"
 // import { updateProduct } from "@/app/actions/updateProduct";
-// import FormOfProductFields from "@/app/shared/FormOfProductFields/FormOfProductFields";
-// import { CategoriesForAllType, Toast } from "@/app/utils/interfaces";
+// import ConditionPartOfForm from "@/app/shared/FormOfProductFields/ConditionPartOfForm";
+// import UnConditionPartOfForm from "@/app/shared/FormOfProductFields/UnConditionPartOfForm";
+// import { CategoriesForAllType, Product, Toast } from "@/app/utils/interfaces";
 // import { Spinner } from "@/components/ui/spinner";
 // import Form from "next/form";
 // import { useRouter } from "next/navigation";
-// import { useActionState, useEffect, useState } from "react";
+// import { useActionState, useEffect } from "react";
 
 // type ParamsType = {
 //   categoriesForAll: CategoriesForAllType[];
-//   productid: string;
+//   product: Product;
 // };
-// const UpdateProductClient = ({categoriesForAll,productid}:ParamsType) => {
-//     const initialState = {
-//      productid:productid,  message: "", acknowledged: "",
-//      modifiedCount: 0, upsertedId: "", upsertedCount: 0, matchedCount:0
-//     };
+// const UpdateProductClient = ({categoriesForAll, product}:ParamsType) => {
+//     const initialState = { productid: product._id as string,  message: "", acknowledged: false};
 //     const [state, formAction, ispending] = useActionState(updateProduct, initialState);
 //     const router = useRouter();
-//     const [targetAudience, setTargetAudience] = useState<null | string>(null);
-//     const [selectedSubCategory, setSelectedSubCategory] = useState("");
-    
+
 //     useEffect(() => {
-//       if(state?.acknowledged === "success"){
+//       if(state?.acknowledged){
 //         Toast.fire({
 //           icon:"success",
 //           title:state?.message
 //         });
-//         setTargetAudience(null);
-//         setSelectedSubCategory("");
 //         router.refresh();
 //       }
-//       if(state?.acknowledged === "failed"){
+//       if(state?.acknowledged){
 //         Toast.fire({
 //           icon:"error",
 //           title:state?.message
 //         });
-//         setTargetAudience(null);
-//         setSelectedSubCategory("");
+//          router.refresh();
 //       }
       
 //     }, [state, router])
 
 //     return (
-//     <Form action={formAction} className='w-full my-3'>
-    
-//       <FormOfProductFields
-//        categoriesForAll={categoriesForAll}
-//        selectedSubCategory={selectedSubCategory}
-//        setSelectedSubCategory={setSelectedSubCategory}
-//        targetAudience={targetAudience}
-//        setTargetAudience={setTargetAudience}
-//       />
-//         <button type='submit' className='block w-[80%] mx-auto bg-sky-500 hover:bg-blue-500 p-2 rounded text-lg font-medium'>
+//     <Form action={formAction} className='w-full my-1'>
+//       <div className="grid grid-cols-1 md:grid-cols-2 space-x-5" >
+//       <UnConditionPartOfForm/>
+//       <ConditionPartOfForm state={state} categoriesForAll={categoriesForAll}/>
+//       </div>
+      
+//         <button type='submit' className='block hover:bg-sky-600 bg-sky-500 mx-auto p-2 rounded w-[300px] text-lg font-medium mt-5'>
 //           {
 //            ispending ? 
 //             <span className='flex justify-center items-center'><Spinner className='size-4'/> processing...</span>

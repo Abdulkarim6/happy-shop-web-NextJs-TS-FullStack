@@ -1,17 +1,15 @@
-import { getProductsByAudience } from '@/app/utils/products';
-import { Product } from '@/app/utils/interfaces';
 import Image from 'next/image';
 import React from 'react';
 import DateTime from './DateTime';
+import { notFound } from 'next/navigation';
+import { getProductById } from '@/lib/data/getProductById';
 
 const ProductInfo = async({productid}:{productid:string}) => {
-    // const product:Product = await getProductsByAudience()?.then(it => 
-    //   it?.find((product:Product) => product?._id === productid));
+    const product = await getProductById(productid);
 
-    //Todo : demo path
-    const decodedParams = [ "men", "shirts"];
-    const product:Product = await getProductsByAudience(decodedParams).then(it => 
-      it?.find((product:Product) => product?._id === productid)) as Product;
+    if (!product) {
+      notFound();
+    }
   
     return (
     <div className='px-2 md:px-24 rounded-none pt-3 md:pt-5 w-full'>
@@ -19,7 +17,7 @@ const ProductInfo = async({productid}:{productid:string}) => {
         <div className="w-full md:w-1/2">
           {product?.image && (
             <Image
-              alt="product" quality={100} src={product.image}
+              alt="product" quality={90} src={product.image}
               height={800} width={500} priority
             />
           )}
@@ -29,18 +27,13 @@ const ProductInfo = async({productid}:{productid:string}) => {
           <div className="py-5 px-1">
             <h2 className="text-2xl">{product?.productName}</h2>
             <h4 className="text-lg my-3">TK {product?.price}.00</h4>
-            <div className="flex flex-col w-2/5 md:w-1/3">
-              <label className="text-start">
-                Stock: {product?.inStock} peace
-              </label>
+            <div className="inline-flex w-full my-2 gap-x-2 items-center">
+              <p className="">Size:</p>
+              {product?.size?.map((s: string) => <span key={s} className='border border-black px-1 py-0.5 rounded'>{s}</span>)}
             </div>
-            <div className="flex my-2 space-x-5">
-              <label className="text-start">Size:</label>
-              {product?.size?.map((s: string) => (
-                <span className="space-x-5" key={s}>
-                  {s}
-                </span>
-              ))}
+            <div className="inline-flex w-full my-2 gap-x-2 items-center">
+              <p className="">Colors:</p>
+              {product?.color?.map((c: string) => <span key={c} className='border border-black px-1 py-0.5 rounded'>{c}</span>)}
             </div>
             <div className="mt-3 mb-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
               <span>Product Code</span>
@@ -51,25 +44,33 @@ const ProductInfo = async({productid}:{productid:string}) => {
               <span>{product?.brand}</span>
             </div>
             <div className="my-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
-              <span>InStock</span>
-              <span>{product?.inStock ? "Available" : "Out of Stock"}</span>
+              <span>Stock</span>
+              <span>{product?.inStock ? product?.inStock  : "Out of Stock"}</span>
             </div>
-            <div className="my-5 px-1 flex flex-col justify-between border-solid border-b-1 border-gray-500">
+            <div className="px-1 inline-flex w-full my-2 gap-x-2 items-center border-solid border-b-1 border-gray-500">
               <span>Description:</span>
               <span>{product?.description}</span>
             </div>
+            {
+            product?.rating &&
             <div className="my-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
               <span>Rating:</span>
               <span>{product?.rating}</span>
             </div>
+            }
+
+            <p className="my-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
+             Category:{` `+ product?.categorySlug}
+            </p>
+
+            <p className="my-5 px-1 flex justify-between items-center border-solid border-b-1 border-gray-500">
+              Audience:{` `+ product?.targetAudience}
+            </p>
+
+
+            <DateTime date={product?.DateAdded?.toString() as string}/>
           </div>
         </div>
-      </div>
-      <div className='flex flex-col md:flex-row space-x-20'>
-        <h4 className="text-lg">Sub Category:{` `+ product?.categorySlug}</h4>
-        <h4 className="text-lg">Target Audience:{` `+ product?.targetAudience}</h4>
-       <h4 className="text-lg">Colors:{` `+ product?.color}</h4>
-       <DateTime date={product?.DateAdded?.toString() as string}/>
       </div>
     </div>
     );

@@ -4,7 +4,6 @@ import { FilterFieldSkeleton, ProductsManageSkeleton } from "@/app/Skeletons/Pro
 import FIlterFields from "@/app/dashboardComponents/ManageProducts/FIlterFields";
 import Pagination from "@/app/dashboardComponents/ManageProducts/Pagination";
 import ManageProductsTable from "@/app/dashboardComponents/ManageProducts/ManageProductsTable";
-import { ManagePageContextProvider } from "@/app/contexts/managePageStatesContext/ManagePageContextProvider";
 
 const PaginationSkeleton = () => (
   <div className="flex space-x-2">
@@ -25,7 +24,6 @@ const page = async({ searchParams}: { searchParams: Promise<{ audience?: string,
   const key = `${targetAudience}-${categorySlug}-${page}`;
 
   return (
-    <ManagePageContextProvider>
       <div className="w-full pt-5">
          <h2 className='inline-block w-fit text-xl md:text-2xl font-semibold items-center mb-2 md:mb-10'> 📝 <span  className="bg-linear-to-r from-sky-800 via-pink-600 to-blue-600 bg-clip-text text-transparent">Manage products information</span> </h2>
         <div className="w-full flex flex-col md:flex-row md:justify-between items-start md:items-center gap-3 px-3">
@@ -44,7 +42,6 @@ const page = async({ searchParams}: { searchParams: Promise<{ audience?: string,
           <ManageProductsTable argu={argu} />
         </Suspense>
       </div>
-    </ManagePageContextProvider>
   );
 };
 

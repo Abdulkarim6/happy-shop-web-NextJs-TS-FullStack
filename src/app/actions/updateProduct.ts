@@ -1,9 +1,10 @@
-"use server"
-
+"use server";
 import dbConnect from "@/lib/dbConnect"
 import { ObjectId } from "mongodb";
 import { revalidateTag } from "next/cache";
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
+import { Product } from "../utils/interfaces";
+import { validateProductTextFields } from "./productSchema";
 
 cloudinary.config({
   cloud_name:process.env.CLOUDINARY_CLOUD_NAME,
@@ -11,95 +12,87 @@ cloudinary.config({
   api_secret:process.env.CLOUDINARY_API_SECRET
 });
 
-type InitialStateType = {
-    productid?:string,  message?: string, acknowledged?: boolean | string,
-    modifiedCount?: number, upsertedId?: string | null, upsertedCount?: number, matchedCount?:number
- };
+type InitialStateType = {  message: string, acknowledged: boolean };
+
 export const updateProduct = async(prevState:InitialStateType, formData : FormData) => {
+  let newImgPublicId: string = "";
     try {
-      const todayDate = new Date();
-      console.log(todayDate);
-      
-      const file = formData.get("image") as File;
-      
-      let imageUrl;
-      if (file.size != 0) {
-      const arrayBuffer = await file.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-
-      imageUrl = await new Promise<UploadApiResponse | undefined>((resolve, reject) => {
-        cloudinary.uploader.upload_stream(
-          {folder:"fromHappyShop"},
-          (err, res) =>{
-            if(err) reject(err);
-            else resolve(res);
-          }
-        ).end(buffer);
-      })
-      }
-
-      const rawData = {
-        productName: formData.get("productName"),
-        description: formData.get("description"),
-        brand: formData.get("brand"),
-        categorySlug: formData.get("categorySlug"),
-        targetAudience: formData.get("targetAudience"),
-        // size array → comma separated input ধরে split
-        size: (formData.get("size") as string)
-          ?.split(",") .map((s) => s.trim()),
-        price: Number(formData.get("price")),
-        // inStock (string/number/boolean যাই হোক)
-        inStock: (() => {
-          const v = formData.get("inStock") as string;
-          if (v === "true") return true;
-          if (v === "false") return false;
-          if (!isNaN(Number(v))) return Number(v);
-        })(),
-        image: imageUrl?.secure_url as string,
-        color: formData.get("color"),
+      const targetAudience = formData.get("targetAudience") as string;
+      const categorySlug = formData.get("categorySlug") as string;
+      const size = formData.get("size") as string | null;
+  
+      const rawDataExcludesImg : Omit<Product, "image" | "DateAdded"> = {
+        productName: formData.get("productName") as string,
+        brand: formData.get("brand") as string,
+        targetAudience,
+        categorySlug,
+        description: formData.get("description") as string,
+        color: JSON.parse((formData.get("color") as string)) as string[],
+        price: Number(formData.get("price")) as number,
+        inStock: Number(formData.get("inStock")) as number,
+        size: size ? JSON.parse(size) as string[] : [],
         ageGroup: formData.get("ageGroup") as string | null,
-      //   DateAdded: today as Date,
       };
-     
-      const updateFields = Object.fromEntries(
-        Object.entries(rawData).filter(
-          // ([_, v]) => v !== "" && v !== null && v !== undefined && v !== 0
-          ([v]) => v !== "" && v !== null && v !== undefined
-        )
-      );
-
-      if (Object.keys(updateFields).length === 0) {
-        return {
-          message: "No fields to update",
-          acknowledged: "failed",
+      
+      const validation = validateProductTextFields(rawDataExcludesImg);
+      if (!validation.isValid) {
+          return {
+          acknowledged: false,
+          message: validation.errorMessage,
         };
       }
+        
+      const file = formData.get("image") as File;
+      const existingImage = formData.get("existingImage") as string;
+
+      let finalImageUrl: string;
       
+      if (file && file.size > 0) {
+        const arrayBuffer = await file.arrayBuffer(); // converted file to binary data
+        const buffer = Buffer.from(arrayBuffer); // converted Buffer(Chunks) to binary
+        
+        const uploadedImageData = await new Promise<UploadApiResponse | undefined>((resolve, reject) => {
+          cloudinary.uploader.upload_stream(
+            {folder:"fromHappyShop"},
+            (err, res) =>{ if(err) reject(err); else resolve(res); }
+          ).end(buffer);
+        });
+
+        finalImageUrl = uploadedImageData?.secure_url as string;
+        newImgPublicId = uploadedImageData?.public_id as string;
+      } else {
+        finalImageUrl = existingImage as string;
+      }
+
+      const updatedData = {...validation.validData, image : finalImageUrl};
+
+      const productId = formData.get("productId") as string;
       const collection = dbConnect("products");
-      const query = {_id : new ObjectId(prevState.productid)}
-      const updateFieldsAndDate = {
-        ...updateFields,
-        DateAdded: todayDate as Date,
-      };
-      
-      const payload = { $set: updateFieldsAndDate, };
-      const options = { upsert : true }
-      const res = await collection.updateOne(query, payload, options);
-      if(res?.acknowledged) revalidateTag(`allProducts`);
+      const query = {_id : new ObjectId(productId)}
+      const payload = { $set: updatedData};
+      const res = await collection.updateOne(query, payload);
+      if (res?.acknowledged) {
+        revalidateTag(`product-${productId}`);
+        revalidateTag("products");
+        revalidateTag("newArrivals");
+      }
+
+      if (file.size > 0 && res.acknowledged) {
+          const oldPublicId = existingImage.split("/").pop()?.split(".")[0];
+          if (oldPublicId)
+            await cloudinary.uploader.destroy(`fromHappyShop/${oldPublicId}`);
+      }
 
       return {
-        productid: prevState.productid,
         message: "Modified Product Successfully",
-        acknowledged: res?.acknowledged === true ? "success" : "",
-        modifiedCount: res?.modifiedCount,
-        matchedCount: res?.matchedCount,
+        acknowledged: res?.acknowledged,
       };
     } catch (error) {
       console.log(error);
+       if (newImgPublicId) { await cloudinary.uploader.destroy(newImgPublicId); }
         return {
-          productid: prevState.productid,
           message: "Failed to Modified",
-          acknowledged: "failed",
+          acknowledged: false,
         };
     }
 }

@@ -21,12 +21,15 @@ const ProductsTableClient = ({products}:{products: Product[]}) => {
       } catch (error) {
         console.log(error);
         return {
-          message : "Failed to deleted!"
-        }
+          acknowledged: false,
+          message: "Failed to delete!",
+        };
      }},
     }).then((result) => {
-      if (result.value?.acknowledged) {
+      if (result.isConfirmed && result.value?.acknowledged) {
         Swal.fire(result.value.message, "", "success");
+      } else if (result.isConfirmed && result.value?.message) {
+        Swal.fire(result.value.message, "", "error");
       }
     });
     };
