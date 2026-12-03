@@ -1,13 +1,23 @@
-import { saveAddressAction } from "../actions/checkoutActions";
+import { useState } from "react";
+import { editAddressAction, saveAddressAction } from "../actions/checkoutActions";
+import {DialogContent, DialogHeader, DialogTitle, DialogTrigger, } from "@/components/ui/dialog";
+import { AddressType, Toast } from "../utils/interfaces";
 
 type paramsType = {
   actionFor:"addNewAddr" | "editAddr";
   isPending:boolean;
+  addr?: AddressType;
+  dialogTitle: string
   startTransition:(Callback: () => void) => void;
   setOpen:React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:paramsType) => {
+const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen, addr, dialogTitle}:paramsType) => {
+  console.log(dialogTitle);
+  
+    const [region, setRegion] = useState(addr?.region || "");
+    const [city, setCity] = useState(addr?.city || "");
+    const [area, setArea] = useState(addr?.area || "");
 
     const handleSaveAddress = async (formData: FormData) => {
       if(actionFor === "addNewAddr"){
@@ -19,7 +29,20 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
             setOpen(false);
           } else {
             console.error(result?.message);
-            alert("Something went wrong!");
+            Toast.fire({ icon: "error", title: 'Something went wrong!' });
+          }
+        });
+      }
+      if(actionFor === "editAddr"){
+        startTransition(async () => {
+          const result = await editAddressAction(formData);
+    
+          if (result?.success) {
+            console.log(result?.message); 
+            setOpen(false);
+          } else {
+            console.error(result?.message);
+            Toast.fire({ icon: "error", title: 'Something went wrong!' });
           }
         });
       }
@@ -27,18 +50,21 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
     };
 
     return (
-      
+        <DialogContent className="w-full bg-slate-100 sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>
+                {dialogTitle}
+              </DialogTitle>
+            </DialogHeader>
           <form action={handleSaveAddress}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
               {/* Full Name - Required */}
               <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Full name
-                </label>
+                <label className="block text-xs text-gray-500 mb-1"> Full name </label>
                 <input
                   name="name"
                   type="text"
-                  required // <--- এই যে required
+                  required 
                   placeholder="Enter your first and last name"
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
                 />
@@ -46,16 +72,16 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
 
               {/* Region - Required */}
               <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Region
-                </label>
+                <label className="block text-xs text-gray-500 mb-1"> Region </label>
                 <select
                   name="region"
-                  required // <--- এই যে required
+                  required 
+                  value={region || ""}
+                  onChange={(e) => setRegion(e.target.value)}
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-500 focus:outline-none focus:border-blue-400 bg-white"
                 >
                   {/* ডিফল্ট ভ্যালু ফাঁকা রাখতে হবে যাতে required কাজ করে */}
-                  <option value="">Please choose your region</option>
+                  <option value="" disabled>Please choose your region</option>
                   <option value="Dhaka">Dhaka</option>
                   <option value="Chittagong">Chittagong</option>
                 </select>
@@ -63,13 +89,12 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
 
               {/* Phone Number - Required */}
               <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Phone Number
-                </label>
+                <label className="block text-xs text-gray-500 mb-1"> Phone Number </label>
                 <input
                   name="phone"
                   type="text"
                   required
+                  defaultValue={addr?.phone || ""}
                   placeholder="Please enter your phone number"
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
                 />
@@ -81,26 +106,14 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
                 <select
                   name="city"
                   required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-500 focus:outline-none focus:border-blue-400 bg-white"
                 >
-                  <option value="">Please choose your city</option>
+                  <option value="" disabled>Please choose your city</option>
                   <option value="Dhaka City">Dhaka City</option>
                   <option value="Chittagong City">Chittagong City</option>
                 </select>
-              </div>
-
-              {/* Building - Required */}
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Building / House No / Floor / Street
-                </label>
-                <input
-                  name="building"
-                  type="text"
-                  required
-                  placeholder="Please enter"
-                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
-                />
               </div>
 
               {/* Area - Required */}
@@ -109,27 +122,16 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
                 <select
                   name="area"
                   required
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-500 focus:outline-none focus:border-blue-400 bg-white"
                 >
-                  <option value="">Please choose your area</option>
+                  <option value="" disabled>Please choose your area</option>
                   <option value="Gulshan">Gulshan</option>
                   <option value="Banani">Banani</option>
                 </select>
               </div>
 
-              {/* Colony - Required */}
-              <div>
-                <label className="block text-xs text-gray-500 mb-1">
-                  Colony / Suburb / Locality / Landmark
-                </label>
-                <input
-                  name="colony"
-                  type="text"
-                  required
-                  placeholder="Please enter"
-                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
-                />
-              </div>
 
               {/* Address - Required */}
               <div>
@@ -140,6 +142,7 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
                   name="address"
                   type="text"
                   required
+                  defaultValue={addr?.house}
                   placeholder="House# 123, Street# 123, ABC Road"
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
                 />
@@ -163,6 +166,7 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen}:params
               </div>
             </div>
           </form>
+        </DialogContent>
     );
 };
 

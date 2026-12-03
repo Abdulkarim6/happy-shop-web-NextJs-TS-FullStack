@@ -20,6 +20,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
     const [selectedSizeOfProduct, setSelectedSizeOfProduct] = useState<string>("");
     const [addToBagProcessing, setAddToBagProcessing] = useState<boolean>(false);
     // console.log(orderQuantity);
+    const [error, setError] = useState<string>("");
 
     const handleOrderQuantityControll = (param : "plus" | "minus") =>{
       if (param === "plus") {
@@ -34,6 +35,13 @@ const QuickViewDialog = ({product} : propsTypes) => {
     const pathname = usePathname();
     const router = useRouter();
     const handleAddToBag = async (product: Product) => {
+      if (!selectedSizeOfProduct) {
+        setError("select a size");
+        return;
+      }else{
+        setError("");
+      }
+
       setAddToBagProcessing(true);
       const payload = {
         status:"Pending",
@@ -89,14 +97,13 @@ const QuickViewDialog = ({product} : propsTypes) => {
                   <DialogHeader>
                     <DialogTitle className="text-2xl">{product?.productName}</DialogTitle>
                     <h4 className="text-xl my-3 text-start">TK {product?.price}.00</h4>
-                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2 w-full">
+                     <div className="flex flex-col md:flex-row items-start justify-between gap-2 w-full">
                         <div className="flex flex-col w-2/5 md:w-1/3">
                           <label className="text-start">Quantity: </label>
                           <div className="flex justify-between items-center p-1 border-2 border-gray-400 h-8 md:h-10 rounded">
                             <Minus onClick={() => handleOrderQuantityControll("minus")} className="cursor-pointer"/>
                               <input
-                              //  autoFocus={true} value={orderQuantity} min={1} 
-                               value={orderQuantity ? orderQuantity : ""} 
+                               value={orderQuantity || ""} 
                                className="no-select font-semibold text-center h-full cursor-default border-none focus:outline-none text-lg w-12 md:w-15"
                                onChange={(e) => setorderQuantity(parseInt(e.target.value))}
                                type="text"/>
@@ -105,9 +112,9 @@ const QuickViewDialog = ({product} : propsTypes) => {
                         </div>
                         <div className="flex flex-col w-3/5 md:w-2/3">
                           <label className="text-start">Size:</label>
-                          <select 
-                           value={selectedSizeOfProduct} // বর্তমান স্টেট-এর সাথে মান বাইন্ড করা
-                           onChange={(e) => setSelectedSizeOfProduct(e.target.value)} // onChange ইভেন্ট হ্যান্ডলার যুক্ত করা
+                          <select
+                           value={selectedSizeOfProduct || ""} 
+                           onChange={(e) => setSelectedSizeOfProduct(e.target.value)}
                            className="py-0 pl-2 h-8 md:h-10 font-semibold text-lg border-gray-400 border-2"
                           >
                             <option value="" disabled className="text-gray-400">Select...</option>
@@ -115,9 +122,11 @@ const QuickViewDialog = ({product} : propsTypes) => {
                                <option key={id} value={size}>{size}</option>
                             )}
                           </select>
+                          { error && <p className="text-sm text-red-500 font-semibold">{error}</p>}
                         </div>
                       </div>
                    </DialogHeader>
+
                   <DialogFooter className="flex !flex-col mt-10 gap-2">
                     <Link href={`/productDetails/${product?.categorySlug?.split(" ").join("-")}/${product?._id}`} className="w-full rounded-none h-7 md:h-10 text-black hover:text-white bg-inherit hover:bg-black p-0 md:p-2 text-center font-semibold border border-black">VIEW DETAILS</Link>
                     <Button disabled={addToBagProcessing} 

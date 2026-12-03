@@ -1,23 +1,17 @@
-import { loadAddress } from '@/app/actions/checkoutActions';
 import CheckoutClient from '@/app/bag-checkoutComponents/CheckoutClient';
-// import getMyOrders from '@/app/utils/getMyOrders';
+import { AddressType } from '@/app/utils/interfaces';
+import { loadAddress } from '@/lib/data/loadAddress';
 
 const page = async() => {
 
-  //  const [addressesResult, ordersResult] = await Promise.allSettled([
-  //    loadAddress(),
-  //    getMyOrders(),
-  //  ]);
+   const [addressesResult] = await Promise.allSettled([
+     loadAddress(),
+   ]);
 
-  //  const addresses = addressesResult.status === "fulfilled" ? addressesResult.value : [];
-
-  //  const orders = ordersResult.status === "fulfilled" ? ordersResult.value : [];
-
+   const addresses = addressesResult.status === "fulfilled" ? addressesResult.value as AddressType[] : [];
+   
     return (
-      <div>
-        {/* <CheckoutClient addresses={addresses} orders={orders} /> */}
-        <p>hello</p>
-      </div>
+        <CheckoutClient addresses={addresses} />
     );
 };
 

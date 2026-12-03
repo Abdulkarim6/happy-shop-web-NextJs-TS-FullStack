@@ -7,7 +7,7 @@ import { useCart } from "@/app/hooks/useCart";
 import { Spinner } from "@/components/ui/spinner";
 
 const CartMenu = () => {
-  const {orders , isLoading} = useCart();
+  const {orders , isLoading, refreshCart} = useCart();
 
   return (
     <div className="relative z-50 hover:bg-accent px-4 py-2">
@@ -23,7 +23,7 @@ const CartMenu = () => {
           )}
           
         </CartTogglerButton>
-        <ProductsCartMenu orderedProducts={orders} />
+        <ProductsCartMenu orderedProducts={orders} refreshCart={refreshCart}/>
       </CartTogglerProvider>
     </div>
   );

@@ -7,25 +7,25 @@ import Link from "next/link";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { useCartToggler } from "@/app/contexts/cartTogglerStatesContext/CartTogglerProvider";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { KeyedMutator } from "swr";
 type ParamsType = {
   orderedProducts: OrderedDataype[];
+  refreshCart: KeyedMutator<OrderedDataype[]>
 };
-const ProductsCartMenu = ({ orderedProducts }: ParamsType) => {
-  const router = useRouter();
+const ProductsCartMenu = ({ orderedProducts, refreshCart }: ParamsType) => {
   const {isCartOpen, setIsCartOpen } = useCartToggler();
   const [isDeleteOrder, setIsDeleteOrder] = useState<{
     isPending: boolean; productId: string; }>({ isPending: false, productId: "", });
 
-  // for prefetch links because the component is outside from layout
+  // for prefetch links, because the component is outside from layout
   const [active, setActive] = useState(false);
 
   const handleDelete = async (order: OrderedDataype) => {
     setIsDeleteOrder({ isPending: true, productId: order?.productId });
     const data = await deleteOrder(order);
     if (data?.acknowledged) {
-      router.refresh();
+      await refreshCart();
       Toast.fire({
         icon: "success",
         title: "Succesfully delete the order",

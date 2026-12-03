@@ -93,8 +93,11 @@ export const Toast = Swal.mixin({
 
 export type AddressType = {
   _id?: string;
-  name: string;
-  address: string;
-  phone: string;
+  buyerEmail: string;
+  phone: number;
+  region: string;
+  city: string;
+  area: string;
+  house: string;
 };
     
