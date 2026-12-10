@@ -73,8 +73,7 @@ const ProductsCartMenu = ({ orderedProducts, refreshCart }: ParamsType) => {
                       prefetch={active ? true : true}
                       onMouseEnter={() => setActive(true)}
                       onClick={() => setIsCartOpen(false)}
-                      // ------------need to fix link-----------
-                      href={`/productDetails/-/${order?.productId}`}
+                      href={`/productDetail/${order?.productId}`}
                     >
                       <h3 className="text-base md:text-lg hover:underline">
                         {order?.productName}

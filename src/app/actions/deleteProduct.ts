@@ -1,23 +1,26 @@
 'use server'
-
 import dbConnect from "@/lib/dbConnect"
+import { requireAdmin } from "@/lib/guards";
 import { ObjectId } from "mongodb";
 import { revalidateTag } from "next/cache";
 
 export const deleteProduct = async(id:string) => {
     try {
+      await requireAdmin();
       const collection = dbConnect("products");
       const res = await collection.deleteOne({ _id: new ObjectId(id) });
 
-      if (res.deletedCount > 0) {
+      if (res.deletedCount === 1) {
         revalidateTag("products");
         revalidateTag("newArrivals");
-        return { acknowledged: true, message: "Deleted successfully!" };
+        return { status: true, message: "Deleted successfully!" };
       }
 
-      return { acknowledged: false, message: "Product not found!" };
+      return { status: false, message: "Product not found!" };
     } catch (error) {
-      console.error(error);
-      return { acknowledged: false, message: "Failed to delete product" };
+      if (error instanceof Error && error.message === "FORBIDDEN") {
+        return { status: false, message: "You do not have permission!" };
+      }
+      return { status: false, message: "Something went wrong!" };
     }
 }

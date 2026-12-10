@@ -12,8 +12,9 @@ const ProductsTableClient = ({products}:{products: Product[]}) => {
     const handleDelete = async(productId:string) => {
     Swal.fire({
       title: "Are you sure?", text: "You won't be able to revert this!", icon: "warning",
-      showCancelButton: true, confirmButtonColor: "#3085d6", cancelButtonColor: "#d33", confirmButtonText: "Yes, delete it!",
-      showLoaderOnConfirm:true,
+      showCancelButton: true, confirmButtonColor: "#3085d6", cancelButtonColor: "#d33", 
+      confirmButtonText: "Yes, delete it!", showLoaderOnConfirm:true,
+      allowOutsideClick: () => !Swal.isLoading(),
       preConfirm: async () => {
       try {
       const response = await deleteProduct(productId);
@@ -26,10 +27,12 @@ const ProductsTableClient = ({products}:{products: Product[]}) => {
         };
      }},
     }).then((result) => {
-      if (result.isConfirmed && result.value?.acknowledged) {
-        Swal.fire(result.value.message, "", "success");
-      } else if (result.isConfirmed && result.value?.message) {
-        Swal.fire(result.value.message, "", "error");
+      if (result.isConfirmed && result.value) {
+        if (result.value.status) {
+          Swal.fire("Success!", result.value.message, "success");
+        } else {
+          Swal.fire("Error!", result.value.message, "error");
+        }
       }
     });
     };

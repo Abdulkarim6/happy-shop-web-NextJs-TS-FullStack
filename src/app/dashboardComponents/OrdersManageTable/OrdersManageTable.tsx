@@ -45,44 +45,44 @@ const OrdersManageTable = ({allOrders}:{allOrders:OrderedDataype[]}) => {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {allOrders?.map((product: OrderedDataype) => (
-            <TableRow key={product._id}>
+          {allOrders?.map((order: OrderedDataype) => (
+            <TableRow key={order._id}>
               <TableCell>
                 <input type="checkbox" />
               </TableCell>
               <TableCell>
                 <Image
-                  alt={product.productName}
-                  src={product.productImg}
+                  alt={order.productName}
+                  src={order.productImg}
                   height={70}
                   width={50}
                   className="rounded-md"
                 />
               </TableCell>
               <TableCell className="font-medium">
-                {product.productName}
+                {order.productName}
               </TableCell>
-              <TableCell>{product.productPrice} TK</TableCell>
-              <TableCell>{product.productQuantity}</TableCell>
+              <TableCell>{order.productPrice} TK</TableCell>
+              <TableCell>{order.productQuantity}</TableCell>
               <TableCell className="font-bold text-blue-600">
-                {product.productPrice * product.productQuantity} TK
+                {order.productPrice * order.productQuantity} TK
               </TableCell>
               <TableCell>
                 <div className="flex flex-col text-xs">
                   <span className="font-semibold text-gray-500">
-                    ID: {product.buyerId}
+                    ID: {order.buyerId}
                   </span>
-                  <span>{product.buyerEmail}</span>
+                  <span>{order.buyerEmail}</span>
                 </div>
               </TableCell>
               <TableCell>
                 <select
                   className="border border-gray-300 rounded p-1 text-sm bg-white outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
-                  defaultValue={product?.status || "Pending"}
+                  defaultValue={order?.status || "Pending"}
                   onChange={(e) =>
                     handleStatusUpdate(
-                      product?.productId,
-                      product?.buyerId as string,
+                      order?.productId,
+                      order?.buyerId as string,
                       e.target.value
                     )
                   }
@@ -95,7 +95,7 @@ const OrdersManageTable = ({allOrders}:{allOrders:OrderedDataype[]}) => {
                 </select>
               </TableCell>
               <TableCell>
-                <Link href={`/dashboard/updateProduct/${product?._id}`}>
+                <Link href={`/productDetail/${order?.productId}`}>
                   <button className="border-2 border-blue-500 text-blue-700 hover:bg-blue-50 rounded px-2 py-1 text-sm transition-colors">
                     View
                   </button>
@@ -105,7 +105,7 @@ const OrdersManageTable = ({allOrders}:{allOrders:OrderedDataype[]}) => {
                 <button
                   onClick={() => {
                     if (window.confirm("আপনি কি নিশ্চিত?")) {
-                      // handleDelete(product?._id)
+                      // handleDelete(order?._id)
                     }
                   }}
                   className="border-2 border-red-500 text-red-700 hover:bg-red-50 rounded px-2 py-1 text-sm transition-colors"

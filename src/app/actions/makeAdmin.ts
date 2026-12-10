@@ -1,42 +1,33 @@
 "use server";
-
 import dbConnect from "@/lib/dbConnect";
+import { requireAdmin } from "@/lib/guards";
 import { ObjectId } from "mongodb";
 import { revalidateTag } from "next/cache";
 
 export const makeAdmin = async (id: string) => {
   try {
+    await requireAdmin();
+  
     const collection = dbConnect("users");
     const query = { _id: new ObjectId(id) };
-    const payload = {
-        $set:{role:"admin"}
-    }
-    const options = {
-        upsert:true
-    }
-    const res = await collection.updateOne(query,payload, options );
+    const payload = { $set:{role:"admin"} };
+    const res = await collection.updateOne(query,payload );
 
-    if (res?.acknowledged) {
+    if (res.acknowledged && res.modifiedCount > 0) {
       revalidateTag("users");
-    }
-
-    return {
-    //   acknowledged: res?.acknowledged === true ? "success" : "",
-      modifiedCount: res?.modifiedCount,
-      upsertedId: res?.upsertedId?.toString() || null,
-      upsertedCount: res?.upsertedCount,
-      matchedCount: res?.matchedCount,
-
-      acknowledged: res?.acknowledged,
-    //   deletedCount: res?.deletedCount,
-      message: "Made Admin Successfully",
+      return { status: true, message: "Made Admin Successfully"};
     };
+
+    if (res.matchedCount === 0) {
+      return { status: false, message: "User not found!" };
+    };
+
+    return { status: false, message: "User is already an admin!" };
+
   } catch (error) {
-    console.error("somethinf went wrong: ", error);
-    return {
-      acknowledged: false,
-      deletedCount: 0,
-      message: "Failed to Made Admin",
-    };
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return { status: false, message: "You do not have permission!" };
+    }
+    return { status: false, message: "Something went wrong!" };
   }
 };

@@ -129,7 +129,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
 
                     {/* ------------need to fix link----------- */}
                   <DialogFooter className="flex !flex-col mt-10 gap-2">
-                    <Link href={`/productDetails/${product?.categorySlug?.split(" ").join("-")}/${product?._id}`} className="w-full rounded-none h-7 md:h-10 text-black hover:text-white bg-inherit hover:bg-black p-0 md:p-2 text-center font-semibold border border-black">VIEW DETAILS</Link>
+                    <Link href={`/productDetail/${product?._id}`} className="w-full rounded-none h-7 md:h-10 text-black hover:text-white bg-inherit hover:bg-black p-0 md:p-2 text-center font-semibold border border-black">VIEW DETAILS</Link>
                     <Button disabled={addToBagProcessing} 
                     onClick={() => handleAddToBag(product)}
                     buttonSize="sm" type="submit" className="w-full rounded-none text-black hover:text-white bg-inherit hover:bg-orange-400 p-4 border-[1px] border-solid border-black mt-2">

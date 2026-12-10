@@ -5,6 +5,7 @@ import { revalidateTag } from "next/cache";
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { Product } from "../utils/interfaces";
 import { validateProductTextFields } from "./productSchema";
+import { requireAdmin } from "@/lib/guards";
 
 cloudinary.config({
   cloud_name:process.env.CLOUDINARY_CLOUD_NAME,
@@ -17,6 +18,7 @@ type InitialStateType = {  message: string, acknowledged: boolean };
 export const updateProduct = async(prevState:InitialStateType, formData : FormData) => {
   let newImgPublicId: string = "";
     try {
+      await requireAdmin();
       const targetAudience = formData.get("targetAudience") as string;
       const categorySlug = formData.get("categorySlug") as string;
       const size = formData.get("size") as string | null;
@@ -75,6 +77,7 @@ export const updateProduct = async(prevState:InitialStateType, formData : FormDa
         revalidateTag(`product-${productId}`);
         revalidateTag("products");
         revalidateTag("newArrivals");
+        return { acknowledged: res?.acknowledged, message: "Modified Product Successfully" };
       }
 
       if (file.size > 0 && res.acknowledged) {
@@ -83,16 +86,13 @@ export const updateProduct = async(prevState:InitialStateType, formData : FormDa
             await cloudinary.uploader.destroy(`fromHappyShop/${oldPublicId}`);
       }
 
-      return {
-        message: "Modified Product Successfully",
-        acknowledged: res?.acknowledged,
-      };
+      return { acknowledged: false, message: "Product not found!" };
     } catch (error) {
-      console.log(error);
-       if (newImgPublicId) { await cloudinary.uploader.destroy(newImgPublicId); }
-        return {
-          message: "Failed to Modified",
-          acknowledged: false,
-        };
+      if (newImgPublicId) { await cloudinary.uploader.destroy(newImgPublicId)}
+
+      if (error instanceof Error && error.message === "FORBIDDEN") {
+        return { acknowledged: false, message: "You do not have permission!" };
+      }
+      return { acknowledged: false, message: "Something went wrong!" };
     }
 }

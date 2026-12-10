@@ -1,6 +1,5 @@
 "use client";
-
-import { useUsersContext } from "@/app/contexts/usersPageContext/useUsersContext";
+import { useUsersContext } from "@/app/contexts/usersPageContext/UsersContextProvider";
 
 export default function SearchClient() {
   const { setQuery } = useUsersContext();

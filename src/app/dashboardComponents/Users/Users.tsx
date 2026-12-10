@@ -1,7 +1,7 @@
 import { UserType } from '@/app/utils/interfaces';
 import SearchClient from "./SearchClient";
 import UsersTable from './UsersTable';
-import UsersContextProvider from '@/app/contexts/usersPageContext/UsersContextProvider';
+import { UsersContextProvider } from '@/app/contexts/usersPageContext/UsersContextProvider';
 
 const Users = async({usersCallsPromise}:{usersCallsPromise:Promise<UserType[]>}) => {
    const users = await usersCallsPromise;

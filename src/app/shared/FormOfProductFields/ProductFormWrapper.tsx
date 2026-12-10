@@ -42,7 +42,6 @@ const ProductFormWrapper = ({children, categoriesForAll, initialData} : WrapperP
       const optionalFields = ["ageGroup"];
 
       for (const [key, value] of formData.entries()) {
-        // React/Next.js-এর ইন্টারনাল অ্যাকশন ফিল্ড এবং অপশনাল ফিল্ড বাদ 
         if (key.startsWith("$ACTION") || optionalFields.includes(key)) continue;
 
         if (value instanceof File) {

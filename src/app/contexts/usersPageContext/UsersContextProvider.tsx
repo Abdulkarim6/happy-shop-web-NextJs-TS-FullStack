@@ -1,14 +1,14 @@
 'use client'
-import React, { createContext, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 type StateType = {
   query: string;
   setQuery:React.Dispatch<React.SetStateAction<string>>;
 };
 export const UsersContext = createContext<StateType | undefined>(undefined);
 
-const UsersContextProvider = ({children}:{children : React.ReactNode}) => {
-    
-    const [query, setQuery] = useState("");
+export const UsersContextProvider = ({children}:{children : React.ReactNode}) => {
+    const [query, setQuery] = useState<string>("");
+
     return (
         <UsersContext.Provider value={{query, setQuery}}>
            {children}
@@ -16,4 +16,14 @@ const UsersContextProvider = ({children}:{children : React.ReactNode}) => {
     );
 };
 
-export default UsersContextProvider;
+export const useUsersContext = () => {
+    const context = useContext(UsersContext);
+
+    if (!context) {
+      throw new Error(
+        "useUsersPageStates must be used within UsersPageStatesProvider"
+      );
+    }
+    
+    return context;
+}

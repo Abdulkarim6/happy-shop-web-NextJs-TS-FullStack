@@ -6,6 +6,7 @@ import { getProductsByAudience } from "../utils/products";
 import { getNewArrivals } from "../utils/getNewArrivals";
 import { Product } from "../utils/interfaces";
 import { validateProductTextFields } from "./productSchema";
+import { requireAdmin } from "@/lib/guards";
 
 cloudinary.config({
   cloud_name:process.env.CLOUDINARY_CLOUD_NAME,
@@ -18,6 +19,7 @@ type InitialStateType = { message: string, acknowledged: boolean, insertedId?: s
 export const addProduct = async(prevState:InitialStateType, formData : FormData) =>{
   let publicId = null;
   try {
+    await requireAdmin();
     const targetAudience = formData.get("targetAudience") as string;
     const categorySlug = formData.get("categorySlug") as string;
     const size = formData.get("size") as string | null;
@@ -62,32 +64,28 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
       const imgURL = uploadedImageData?.secure_url as string;
 
       const finalData = {image: imgURL, DateAdded: new Date() as Date, ...validation.validData}
-
       
       const collection = dbConnect("products");
       const res = await collection.insertOne(finalData);
 
       if(res.acknowledged){
-        void Promise.all([
-          revalidateTag("products"),
-          revalidateTag("newArrivals"),
-        ]);
+        revalidateTag("products"),
+        revalidateTag("newArrivals"),
         void Promise.all([
           getProductsByAudience([targetAudience, categorySlug]),
           getNewArrivals()
         ]);
+
+        return { acknowledged: res?.acknowledged, message:"Added Successfully" }
       }
 
-    return {
-      acknowledged: res?.acknowledged,
-      insertedId: res?.insertedId.toString(),
-      message:"Added Successfully"
-    }
-
+     return { acknowledged: false, message: "Failed to add Product" };
     } catch (error) {
-      console.error(error);
       if (publicId) { await cloudinary.uploader.destroy(publicId); }
 
-      return { acknowledged: false, message:"Failed to add Product" }
+      if (error instanceof Error && error.message === "FORBIDDEN") {
+        return { acknowledged: false, message: "You do not have permission!" };
+      }
+      return { acknowledged: false, message: "Something went wrong!" };
     }
 }
