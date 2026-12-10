@@ -53,7 +53,6 @@ export const getProductsToManage = cache(async({currentPage, limit, targetAudien
   ])
 
   const products = productsByQuery.map(({ _id, ...rest }) => ({ ...rest, _id: _id.toString()})) as Product[];
-  // console.log(products, totalProducts);
   
   return {
     products,

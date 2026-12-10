@@ -21,7 +21,6 @@ const ConditionPartOfForm = ({categoriesForAll, state, initialData} : Props) => 
   const [selectedCategory, setSelectedCategory] = useState(initialData?.categorySlug || "");
   const [selectedColors, setSelectedColors] = useState<string[]>(initialData?.color || []);
   const [selectedSizes, setSelectedSizes] = useState<string[]>(initialData?.size || []);
-  console.log(selectedSizes);
 
     // useEffect(() => {setSelectedSizes([])}, [targetAudience, selectedCategory])
     

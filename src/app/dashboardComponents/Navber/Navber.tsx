@@ -6,9 +6,7 @@ import React, { useState } from 'react';
 const Navber = () => {
     const linkClass= "text-lg font-medium hover:bg-slate-200 rounded py-1 px-2";
     const [drawerState, setDrawerState] = useState(true);
-    // console.log(drawerState);
     const [active, setActive] = useState(false);
-    // console.log(active);
     
 
     return (

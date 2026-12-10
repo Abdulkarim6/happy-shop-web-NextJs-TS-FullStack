@@ -57,73 +57,65 @@ const ProductsCartMenu = ({ orderedProducts, refreshCart }: ParamsType) => {
           />
           
           <div className="bg-slate-100 pl-2 w-full h-fit pb-5">
-          <p className="text-center font-medium my-2">Your shopping bag</p>
-          <div className="divide-y-3 divide-solid divide-blue-500">
-            { orderedProducts && orderedProducts?.length ? 
-             orderedProducts?.map((order, i) => (
-              <div key={i} className="flex py-3">
-                <Image
-                  alt={order?.productName}
-                  src={order?.productImg}
-                  height={150}
-                  width={120}
-                  style={{width:"auto", height:"auto"}}
-                />
-                <div className="ml-3">
-                  <Link
-                    prefetch={active ? true : true}
-                    onMouseEnter={() => setActive(true)}
-                    onClick={() => setIsCartOpen(false)}
-                    href={`/productDetails/-/${order?.productId}`}
-                  >
-                    <h3 className="text-base md:text-lg hover:underline">
-                      {order?.productName}
-                    </h3>
-                  </Link>
-                  <span>Size: {order?.productQsize}</span>
-                  <p> TK: {order?.productPrice} x {order?.productQuantity} </p>
-
-                  <div className="w-fit m-2 p-0.5 border-2 border-solid border-red-500 hover:bg-red-200 rounded cursor-pointer">
-                    {isDeleteOrder &&
-                    isDeleteOrder?.productId === order?.productId ? (
-                      <Spinner className="!size-[30px] text-red-700" />
-                    ) : (
-                      <Trash2
-                        onClick={() => handleDelete(order)}
-                        size={30}
-                        color="#e70808"
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))
-            :
-            <div>
-                <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
-                  <div className="bg-gray-900 text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-white">
-                    <span>0</span>
-                  </div>
-                  <span>Your shopping bag is empty.</span>
-                  <div>
-                    <Link href="/">
-                      <>
-                        <span className="sr-only">Go to home page</span>
-                        <Button onClick={() => setIsCartOpen(false)}>Explore products</Button>
-                      </>
+            <p className="text-center font-medium my-2">shopping bag</p>
+            <div className="divide-y-3 divide-solid divide-blue-500">
+              { orderedProducts?.length ? 
+              
+               orderedProducts.map((order, i) => (
+                <div key={i} className="flex py-3">
+                  <Image
+                    alt={order?.productName}
+                    src={order?.productImg}
+                    height={150} width={120} style={{width:"auto", height:"auto"}}
+                  />
+                  <div className="ml-3">
+                    <Link
+                      prefetch={active ? true : true}
+                      onMouseEnter={() => setActive(true)}
+                      onClick={() => setIsCartOpen(false)}
+                      // ------------need to fix link-----------
+                      href={`/productDetails/-/${order?.productId}`}
+                    >
+                      <h3 className="text-base md:text-lg hover:underline">
+                        {order?.productName}
+                      </h3>
                     </Link>
+                    <span>Size: {order?.productQsize}</span>
+                    <p> TK: {order?.productPrice} x {order?.productQuantity} </p>
+  
+                    <div className="w-fit m-2 p-0.5 border-2 border-solid border-red-500 hover:bg-red-200 rounded cursor-pointer">
+                      {isDeleteOrder &&
+                      isDeleteOrder?.productId === order?.productId ? (
+                        <Spinner className="!size-[30px] text-red-700" />
+                      ) : (
+                        <Trash2
+                          onClick={() => handleDelete(order)}
+                          size={30}
+                          color="#e70808"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
+              ))
+              :
+              <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
+                <p className="bg-gray-900 text-base font-bold rounded-full px-2 py-0.5 text-white">0</p>
+                <span>Your shopping bag is empty.</span>
+                <Button asChild onClick={() => setIsCartOpen(false)}>
+                  <Link href="/">Explore products</Link>
+                </Button>
               </div>
-          }
+            }
+            </div>
+            {
+            orderedProducts?.length > 0 &&
+            <div className="flex flex-col space-y-2 px-10 [&>*]:w-full [&>*]:rounded-none [&>*]:h-7 [&>*]:md:h-10 [&>*]:text-black [&>*]:hover:text-white [&>*]:bg-inherit [&>*]:p-0 [&>*]:md:p-2 [&>*]:text-center [&>*]:font-semibold [&>*]:border [&>*]:border-black">
+              <Link href={`/bag`} className="hover:bg-black"> VIEW BAG </Link>
+              <Link href={`/checkout`} className="hover:bg-orange-400"> CHECKOUT </Link>
+            </div>
+            }
           </div>
-
-          <div className="flex flex-col space-y-2 px-10 [&>*]:w-full [&>*]:rounded-none [&>*]:h-7 [&>*]:md:h-10 [&>*]:text-black [&>*]:hover:text-white [&>*]:bg-inherit [&>*]:p-0 [&>*]:md:p-2 [&>*]:text-center [&>*]:font-semibold [&>*]:border [&>*]:border-black">
-            <Link href={`/bag`} className="hover:bg-black"> VIEW BAG </Link>
-            <Link href={`/checkout`} className="hover:bg-orange-400"> CHACKOUT </Link>
-          </div>
-          </div>
-
         </div>
       </div>
 
@@ -134,10 +126,6 @@ const ProductsCartMenu = ({ orderedProducts, refreshCart }: ParamsType) => {
           isCartOpen ? "translate-x-0" : "translate-x-full"
         }`}
       ></div>
-
-      {/* {isCartOpen && 
-        <div className="fixed top-0 right-0 left-0 bottom-0 w-[100%] h-full bg-black/90 opacity-50 z-10"></div>
-      } */}
     </>
   );
 };

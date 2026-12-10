@@ -13,7 +13,6 @@ export const getNewArrivals = async () => {
     }
     const responseData = await res.json();
     const arrivalsProducts = await responseData?.data;
-console.log(arrivalsProducts);
 
     return arrivalsProducts;
   } catch (error) {

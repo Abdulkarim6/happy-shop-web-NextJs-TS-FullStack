@@ -13,8 +13,6 @@ type paramsType = {
 }
 
 const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen, addr, dialogTitle}:paramsType) => {
-  console.log(dialogTitle);
-  
     const [region, setRegion] = useState(addr?.region || "");
     const [city, setCity] = useState(addr?.city || "");
     const [area, setArea] = useState(addr?.area || "");
@@ -25,8 +23,7 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen, addr, 
           const result = await saveAddressAction(formData);
     
           if (result?.success) {
-            console.log(result?.message); 
-            setOpen(false);
+           setOpen(false);
           } else {
             console.error(result?.message);
             Toast.fire({ icon: "error", title: 'Something went wrong!' });
@@ -38,7 +35,6 @@ const AddressFormDialog = ({actionFor, isPending,startTransition,setOpen, addr, 
           const result = await editAddressAction(formData);
     
           if (result?.success) {
-            console.log(result?.message); 
             setOpen(false);
           } else {
             console.error(result?.message);

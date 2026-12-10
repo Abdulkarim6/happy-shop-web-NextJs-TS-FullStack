@@ -3,9 +3,7 @@ import { getNewArrivals } from "@/app/utils/getNewArrivals";
 
 const NewArrivals = async() => {
     const arrivalsProducts = await getNewArrivals();
-    console.log(arrivalsProducts?.length);
     
-
     if (arrivalsProducts <= 0) {
       return;
     }

@@ -17,7 +17,7 @@ const CartMenu = () => {
           {isLoading ? (
             <Spinner className="size-4 md:size-5 absolute bottom-3 left-3" />
           ) : (
-            <p className="absolute bottom-3 left-3 text-xs font-medium z-30 bg-black text-white py-0.5 px-1 rounded-full">
+            <p className="absolute bottom-3 left-3 text-xs font-medium z-30 bg-black text-white px-2 py-0.5 rounded-full">
               {orders?.length ?? 0}
             </p>
           )}

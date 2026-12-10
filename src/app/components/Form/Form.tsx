@@ -15,8 +15,6 @@ type PropsType = {
 // const Form = async({props.searchParams}: {props:PropsType}) => {
 const Form = async({props}:{props:PropsType}) => {
   const {mode, callbackUrl} = await props.searchParams; // login | register & callbackUrl
-  console.log(mode, callbackUrl);
-  
   const isRegisterPage = (mode === "register");
 
     return (

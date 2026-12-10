@@ -30,9 +30,7 @@ const AddReview = () => {
     
     startTransition(async () => {
       try {
-          const res = (await addReview(review)) as ResType;
-          console.log(res, 36);
-          
+          const res = (await addReview(review)) as ResType;  
           if(res?.acknowledged){ 
             setRating(0);
             setTimeout(() => setOpen(false), 300);

@@ -1,35 +1,8 @@
 "use server";
-import { redirect } from "next/navigation";
 import { revalidateTag } from "next/cache";
-import { OrderedDataype } from "../utils/interfaces";
 import dbConnect from "@/lib/dbConnect";
 import { ObjectId } from "mongodb";
 import { auth } from "@/auth";
-
-export async function proceedToCheckout(latestCartData: OrderedDataype[]) {
-  try {
-    const collection = dbConnect("orders");
-
-    // bulkWrite operations তৈরি করা
-    const operations = latestCartData.map((item) => ({
-      updateOne: {
-        filter: { productId: item.productId, buyerId: item.buyerId },
-        update: { $set: { productQuantity: item.productQuantity } },
-      },
-    }));
-    
-    // Error handling: ordered: false দিলে একটি আইটেম ফেল করলেও বাকিগুলো আপডেট হবে।
-    await collection.bulkWrite(operations, { ordered: false });
-
-    revalidateTag("orders");
-  } catch (error) {
-    console.error("Quantity update failed:", error);
-    return { success: false, error: "Failed to update quantities" };
-  }
-
-  redirect("/checkout");
-}
-
 
 export async function saveAddressAction(formData: FormData) {
   try {
@@ -76,7 +49,6 @@ export async function deleteAddress(addId: string) {
 
   const query = { _id: new ObjectId(addId) };
   const res = await dbConnect("addresses").deleteOne(query);
-  console.log(res);
   
   if (res.acknowledged) {
     revalidateTag(`addresses-list-${buyerEmail}`);
@@ -117,5 +89,38 @@ export async function editAddressAction(formData: FormData) {
   } catch (error) {
     console.log(error);
     return { success: false, message: "Failed to edit address." };
+  }
+};
+
+export async function updateOrderQuantity(orderId: string, updatedOrderQuantity: number) {
+  try {
+    const session = await auth();
+    if (!session) {
+      const res = { success: false, message: "UNAUTHORIZED" };
+      return res;
+    };
+
+    const buyerEmail = session?.user?.email;
+
+    const qty = Number(updatedOrderQuantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 99) {
+      return { success: false, message: "Invalid quantity" };
+    }
+    if (!ObjectId.isValid(orderId)) {
+      return { success: false, message: "Invalid order" };
+    }
+
+    const collection = dbConnect("orders");
+    const query = {_id : new ObjectId(orderId), buyerEmail}
+    const updatedData = { productQuantity: updatedOrderQuantity };
+    const payload = {$set: updatedData}
+    const res = await collection.updateOne(query, payload);
+
+    if (res.matchedCount !== 1) return { success: false, message: "Order not found" };
+    return { success: true, message: "Item Updated Successfully" };
+
+  } catch (error) {
+    console.error("Quantity update failed:", error);
+    return { success: false, message: "Failed to update item" };
   }
 }

@@ -1,64 +1,44 @@
-"use client"
-import React, { useState, useTransition } from "react";
+"use client";
+import React, { useState } from "react";
 import { OrderedDataype, Toast } from "../utils/interfaces";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { proceedToCheckout } from "../actions/checkoutActions";
-import { useRouter } from "next/navigation";
+import { updateOrderQuantity } from "../actions/checkoutActions";
 import { deleteOrder } from "../actions/deleteOrder";
 import { Spinner } from "@/components/ui/spinner";
+import { useCart } from "../hooks/useCart";
+import Loader from "../shared/Loader/Loader";
+import Link from "next/link";
 
-const BagClient = ({orderedProducts}:{orderedProducts:OrderedDataype[]}) => {
-    const [products, setProductsOrderQuantity] = useState<OrderedDataype[]>(orderedProducts);
-    
-    React.useEffect(() => {
-      setProductsOrderQuantity(orderedProducts);
-    }, [orderedProducts]);
+const BagClient = () => {
+    const {orders, isLoading, refreshCart} = useCart();
+    const [isDeleteOrder, setIsDeleteOrder] = useState<{ isPending: boolean; productId: string; }>({ isPending: false, productId: "", });
+    const [changingOrderQuan, setChangingOrderQuan] = useState<{orderId: string, status: boolean}>({orderId: "", status: false})
+     
+    const handleChangeOrderedQuantity = async (order: OrderedDataype, newOrderQuantity:number) =>{
+      setChangingOrderQuan({orderId: order._id as string, status: true});
+      const res = await updateOrderQuantity(order._id as string, newOrderQuantity);
 
-    const [isPending, startTransition] = useTransition();
-    const router = useRouter();
-    const [isDeleteOrder, setIsDeleteOrder] = useState<{
-    isPending: boolean; productId: string; }>({ isPending: false, productId: "", });
-
-     const handleQuantityChange = (id:string, delta:number) =>{
-        setProductsOrderQuantity(prev =>
-            prev?.map(item =>
-            item?.productId === id ?
-            {...item, productQuantity: Math.max(1, (item.productQuantity || 1) + delta)}    
-            :
-            item
-            ));
+      if(res.success){
+       Toast.fire({ icon: "success", title: res.message, });
+       await refreshCart();
+      }
+      setChangingOrderQuan({orderId: order._id as string, status: false});
     };
  
-    const subTotal = products.reduce((acc, item) =>
-      acc + (Number(item.productPrice) * (item.productQuantity || 1)), 0
+    const subTotal = orders.reduce((acc, item) =>
+      acc + (Number(item.productPrice) * (item.productQuantity)), 0
     );
 
-    const handleCheckout = () => {
-      startTransition(async () =>{
-      // const result:ResType =  await proceedToCheckout(products)
-      await proceedToCheckout(products)
-      })
-    };
-
-    const handleDelete = async (order: OrderedDataype) => {
+    const handleDeleteOrder = async (order: OrderedDataype) => {
       setIsDeleteOrder({ isPending: true, productId: order?.productId });
       const data = await deleteOrder(order);
       if (data?.acknowledged) {
-        setProductsOrderQuantity((prev) =>
-        prev.filter((item) => item.productId !== order.productId)
-        );
-        router.refresh();
-        Toast.fire({
-          icon: "success",
-          title: "Succesfully delete the order",
-        });
+        await refreshCart();
+        Toast.fire({ icon: "success", title: "Succesfully delete the order", });
         setIsDeleteOrder({ isPending: false, productId: "" });
       } else {
-        Toast.fire({
-          icon: "error",
-          title: "Faild to delete",
-        });
+        Toast.fire({ icon: "error", title: "Faild to delete", });
         setIsDeleteOrder({ isPending: false, productId: "" });
       }
     };
@@ -66,15 +46,17 @@ const BagClient = ({orderedProducts}:{orderedProducts:OrderedDataype[]}) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
       <div className="lg:col-span-2">
-        <h2 className="text-lg font-medium mb-4">Products</h2>
-
+        <h2 className="text-lg font-medium mb-4">Orders</h2>
         <div className="bg-white border border-gray-200 md:p-5 relative mb-6">
           {
-          !products.length ?
+          isLoading ? 
+          <Loader/>
+          :
+          !orders.length ?
           <h2 className="text-lg font-medium mb-4">Your cart is empty</h2>
-              :
-          products?.map((order: OrderedDataype, i) => {
-            const currentQty = order.productQuantity || 1;
+          :
+          orders?.map((order: OrderedDataype, i) => {
+            const currentQty = order.productQuantity;
             const itemTotal = Number(order.productPrice) * currentQty;
 
             return (
@@ -85,26 +67,17 @@ const BagClient = ({orderedProducts}:{orderedProducts:OrderedDataype[]}) => {
                       <Spinner className="!size-[30px] text-red-700" />
                     ) : (
                       <Trash2
-                        onClick={() => handleDelete(order)}
-                        size={25}
-                        color="#e70808"
+                        onClick={() => handleDeleteOrder(order)}
+                        size={25} color="#e70808"
                       />
                 )}
                 </div>
-                {/* <Trash2
-                  // onClick={() => setIsCartOpen(false)}
-                  onClick={() => handleDelete(order)}
-                  size={30}
-                  className="p-1 bg-red-500 border-2 border-solid border-black rounded sticky top-2 font-bold cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-red-800"
-                /> */}
-
                 <div className="flex gap-1 md:gap-5">
                   <Image
                     alt={order?.productName}
                     src={order?.productImg}
-                    width={200} // এটি ইমেজের আসল কোয়ালিটি বা রেশিও ঠিক রাখে
+                    width={200} 
                     height={250}
-                    // রেস্পন্সিভ ক্লাসগুলো এখানে যোগ করা হয়েছে
                     className="w-[100px] h-auto md:w-[200px] object-cover rounded-md flex-shrink-0"
                   />
 
@@ -117,22 +90,37 @@ const BagClient = ({orderedProducts}:{orderedProducts:OrderedDataype[]}) => {
                         size: {order?.productQsize}
                       </p>
                       <p className="text-gray-600 font-semibold md:mb-4">
-                        Tk:{order?.productPrice}
+                        Price: {order?.productPrice}
                       </p>
                     </div>
 
                     <div className="flex items-center border border-gray-300 w-max mb-4">
                       <button
-                        onClick={() =>
-                          handleQuantityChange(order.productId, -1)
-                        }
+                        disabled={changingOrderQuan?.orderId === order._id && changingOrderQuan.status === true}
+                        onClick={() => handleChangeOrderedQuantity(order, Math.max(1, currentQty - 1)) }
                         className="px-2 py-1 hover:bg-gray-100 border-r"
                       >
                         <Minus size={16} />
                       </button>
-                      <span className="px-4 font-semibold">{currentQty}</span>
+                      <input
+                        key={currentQty}
+                        type="number"
+                        min={1}
+                        defaultValue={currentQty}
+                        onBlur={(e) => {
+                          const qty = Number(e.target.value);
+                          if (qty >= 1 && qty !== currentQty && qty < 100) {
+                            handleChangeOrderedQuantity(order, qty);
+                          } else {
+                            e.target.value = String(currentQty);
+                          }
+                        }}
+                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                        className="w-14 text-center font-semibold focus:outline-none"
+                      />
                       <button
-                        onClick={() => handleQuantityChange(order.productId, 1)}
+                        disabled={changingOrderQuan?.orderId === order._id && changingOrderQuan.status === true}
+                        onClick={() => handleChangeOrderedQuantity(order, Math.min(99, currentQty + 1))}
                         className="px-2 py-1 hover:bg-gray-100 border-l"
                       >
                         <Plus size={16} />
@@ -140,15 +128,13 @@ const BagClient = ({orderedProducts}:{orderedProducts:OrderedDataype[]}) => {
                     </div>
 
                     <p className="text-gray-500 text-sm">
-                      Total Tk:{" "}
-                      <strong className="text-gray-800">{itemTotal}</strong>
+                      Total Tk: <strong className="text-gray-800">{itemTotal}</strong>
                     </p>
                   </div>
                 </div>
               </div>
-            );})}
+            )})}
         </div>
-
       </div>
 
       <div className="lg:col-span-1">
@@ -167,13 +153,11 @@ const BagClient = ({orderedProducts}:{orderedProducts:OrderedDataype[]}) => {
           <p className="text-sm text-gray-500 italic mb-4 leading-relaxed">
             Shipping, taxes, and discounts will be calculated at checkout.
           </p>
-
-          <button
-          onClick={handleCheckout}
-          disabled={isPending}  
-          className="w-full bg-black text-white py-3.5 px-4 text-sm font-medium mb-3 hover:bg-gray-800 transition uppercase tracking-wide text-center">
-            {isPending ? "updating cart..." : "Proceed to Checkout"}
-          </button>
+          <Link
+           href="/checkout"
+           className="w-full inline-block bg-black text-white py-3.5 px-4 text-sm font-medium mb-3 hover:bg-gray-800 transition uppercase tracking-wide text-center">
+            Proceed to Checkout
+          </Link>
 
         </div>
       </div>
