@@ -11,7 +11,7 @@ import Loader from "../shared/Loader/Loader";
 import Link from "next/link";
 
 const BagClient = () => {
-    const {orders, isLoading, refreshCart} = useCart();
+    const {myOrders, isLoading, refreshCart} = useCart();
     const [isDeleteOrder, setIsDeleteOrder] = useState<{ isPending: boolean; productId: string; }>({ isPending: false, productId: "", });
     const [changingOrderQuan, setChangingOrderQuan] = useState<{orderId: string, status: boolean}>({orderId: "", status: false})
      
@@ -26,7 +26,7 @@ const BagClient = () => {
       setChangingOrderQuan({orderId: order._id as string, status: false});
     };
  
-    const subTotal = orders.reduce((acc, item) =>
+    const subTotal = myOrders.reduce((acc, item) =>
       acc + (Number(item.productPrice) * (item.productQuantity)), 0
     );
 
@@ -52,10 +52,10 @@ const BagClient = () => {
           isLoading ? 
           <Loader/>
           :
-          !orders.length ?
+          !myOrders.length ?
           <h2 className="text-lg font-medium mb-4">Your cart is empty</h2>
           :
-          orders?.map((order: OrderedDataype, i) => {
+          myOrders?.map((order: OrderedDataype, i) => {
             const currentQty = order.productQuantity;
             const itemTotal = Number(order.productPrice) * currentQty;
 

@@ -3,7 +3,7 @@ import React from 'react';
 import { OrderedDataype } from '../utils/interfaces';
 import Link from 'next/link';
 
-const CheckOutProducts = ({orders} : {orders: OrderedDataype[]}) => {
+const CheckOutProducts = ({myOrders} : {myOrders: OrderedDataype[]}) => {
     return (
          <div className="">
           <div className="flex justify-between items-center px-2">
@@ -13,12 +13,12 @@ const CheckOutProducts = ({orders} : {orders: OrderedDataype[]}) => {
             </Link>
           </div>
           <div className="w-full grid grid-cols-1 md:grid-cols-2 bg-white border border-gray-200 p-5 relative md:mb-6">
-            {!orders.length ? (
+            {!myOrders.length ? (
               <h2 className="text-lg font-medium mb-4">
                 Your cart is empty
               </h2>
             ) : (
-              orders?.map((order: OrderedDataype) => {
+              myOrders?.map((order: OrderedDataype) => {
                 const currentQty = order.productQuantity || 1;
                 const totalPrice = Number(order.productPrice) * currentQty;
                 return (

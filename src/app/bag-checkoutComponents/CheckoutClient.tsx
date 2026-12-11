@@ -11,7 +11,7 @@ type Props = {
 }
 
 const CheckoutClient = ({addresses}: Props) => {
-  const { orders } = useCart();
+  const { myOrders } = useCart();
   const [selectedAddress, setSelectedAddress] = useState<string | null>(null);
   // const [payButton, setPayButton] = useState<boolean>(false);
 
@@ -22,10 +22,10 @@ const CheckoutClient = ({addresses}: Props) => {
           <div className="lg:w-2/3">
            <DeliveryInfo addresses={addresses} selectedAddress={selectedAddress} setSelectedAddress={setSelectedAddress} />
 
-           <CheckOutProducts orders={orders} />
+           <CheckOutProducts myOrders={myOrders} />
           </div>
 
-          <CheckOutCart orders={orders} selectedAddress={selectedAddress}/>
+          <CheckOutCart myOrders={myOrders} selectedAddress={selectedAddress}/>
         </div>
       </div>
     </div>

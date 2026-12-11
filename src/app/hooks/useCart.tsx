@@ -23,7 +23,7 @@ export function useCart() {
   );
 
   return {
-    orders: status === "authenticated" && userEmail ? data ?? [] : [],
+    myOrders: status === "authenticated" && userEmail ? data ?? [] : [],
     isLoading: status === "loading" || isLoading,
     error,
     refreshCart: mutate,

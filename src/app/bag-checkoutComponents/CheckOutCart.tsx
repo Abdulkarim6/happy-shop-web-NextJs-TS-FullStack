@@ -1,13 +1,13 @@
 import { AddressType, OrderedDataype, Toast } from '../utils/interfaces';
 
 type Props = {
-  orders: OrderedDataype[];
+  myOrders: OrderedDataype[];
   selectedAddress: string | null;
 };
 
-const CheckOutCart = ({ orders, selectedAddress  }: Props) => {
+const CheckOutCart = ({ myOrders, selectedAddress  }: Props) => {
 
-    const subTotal = orders.reduce(
+    const subTotal = myOrders.reduce(
       (acc, item) => acc + Number(item.productPrice) * (item.productQuantity || 1), 0
     );
     
@@ -48,7 +48,7 @@ const CheckOutCart = ({ orders, selectedAddress  }: Props) => {
               <h3 className="text-gray-700 font-medium mb-4">Order Summary</h3>
 
               <div className="flex justify-between text-sm text-gray-600 mb-2">
-                <span>Items Total ({orders.length | 0} Items)</span>
+                <span>Items Total ({myOrders.length | 0} Items)</span>
                 <span>৳ {subTotal}</span>
               </div>
 

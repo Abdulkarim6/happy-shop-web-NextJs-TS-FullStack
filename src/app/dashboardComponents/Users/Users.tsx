@@ -1,30 +1,14 @@
 import { UserType } from '@/app/utils/interfaces';
-import SearchClient from "./SearchClient";
 import UsersTable from './UsersTable';
-import { UsersContextProvider } from '@/app/contexts/usersPageContext/UsersContextProvider';
+import dbConnect from '@/lib/dbConnect';
 
-const Users = async({usersCallsPromise}:{usersCallsPromise:Promise<UserType[]>}) => {
-   const users = await usersCallsPromise;
+const Users = async() => {
+   const collection = dbConnect("users");
+   const res = await collection.find().project({password:0}).toArray();
+   const users = res?.map((r) => ({ ...r, _id: r._id.toString() }));
    
     return (
-      <UsersContextProvider>
-        <div className="space-y-4">
-          <SearchClient />
-
-          <table className="w-full border">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="border p-2">Name</th>
-                <th className="border p-2">Email</th>
-                <th className="border p-2">Update</th>
-                <th className="border p-2">Delete</th>
-              </tr>
-            </thead>
-
-            <UsersTable users={users}/>
-          </table>
-        </div>
-      </UsersContextProvider>
+      <UsersTable users={users as UserType[]}/>
     );
 };
 

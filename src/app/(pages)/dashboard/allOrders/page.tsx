@@ -1,6 +1,5 @@
-import { getAllOrders } from "@/app/actions/ordersManageActions";
 import OrdersManageTable from "@/app/dashboardComponents/OrdersManageTable/OrdersManageTable";
-
+import { getAllOrders } from "@/lib/data/allOrders";
 
 const page = async() => {
     const allOrders = await getAllOrders();
