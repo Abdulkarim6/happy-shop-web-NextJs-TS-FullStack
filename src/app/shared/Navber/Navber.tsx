@@ -40,7 +40,6 @@ const Navber = async () => {
 
           {/* cart menu */}
           <CartMenu />
-          {/* <CartMenu orderedProductsPromise={orderedProductsPromise} /> */}
         </div>
       </div>
     </div>

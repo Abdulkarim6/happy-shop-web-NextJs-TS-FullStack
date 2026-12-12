@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     if (queryFor) {
         const query = { categorySlug : { $regex : `^${safeQuery}`, $options:"i" }}; // 'i' means Case-Insensitive
         
-        const res = await collection.find(query).toArray();
+        const res = await collection.find(query,  { projection: { _id: 1, productName: 1, image: 1 } }).toArray();
         return Response.json( res );
     } else {
         return Response.json( [] );

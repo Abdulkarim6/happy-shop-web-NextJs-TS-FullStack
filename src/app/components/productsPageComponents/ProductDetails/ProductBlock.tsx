@@ -15,7 +15,7 @@ const ProductBlock = async({productId} : {productId : string}) => {
          <div className="w-full md:w-1/2">
            {product?.image && (
             <Image
-              alt="product" quality={100}
+              alt={`product-${product.productName}`} quality={80}
               src={product.image}
               height={800} width={500}
               priority

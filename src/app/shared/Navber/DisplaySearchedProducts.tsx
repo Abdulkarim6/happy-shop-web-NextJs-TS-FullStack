@@ -16,7 +16,6 @@ const DisplaySearchedProducts = ({searchForProducts, setSearchForProducts}:Param
 
     useEffect(()=> {
       const query = searchForProducts.trim();
-      // স্পেস বা স্পেশাল ক্যারেক্টার (+, &, ?) নিরাপদভাবে URL-এ পাঠানোর জন্য
       const encodedQuery = encodeURIComponent(query.trim());
 
       if (!query) {
@@ -81,7 +80,7 @@ const DisplaySearchedProducts = ({searchForProducts, setSearchForProducts}:Param
                      <div className="relative group overflow-hidden">
                        <Link
                         onClick={() => setSearchForProducts("")}
-                        href={`/productDetails/${product?.categorySlug}/${product?._id}`}
+                        href={`/productDetail/${product?._id}`}
                        >
                           <Image
                             src={product?.image}
