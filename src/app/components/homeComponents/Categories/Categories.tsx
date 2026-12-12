@@ -3,7 +3,7 @@ import { poppins } from "@/lib/font";
 import { Card, CardContent, } from "@/components/ui/card";
 import Image from "next/image";
 import Link from "next/link";
-import { getCategories } from "@/app/utils/getCategories";
+import { getCategories } from "@/lib/data/categories";
 
 const Categories = async () => {
    const categoriesForAll = await getCategories();

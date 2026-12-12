@@ -1,6 +1,6 @@
 import React from 'react';
 // import UpdateProductClient from './UpdateProductClient';
-import { getCategories } from '@/app/utils/getCategories';
+import { getCategories } from '@/lib/data/categories';
 import { getProductById } from '@/lib/data/getProductById';
 import { Product } from '@/app/utils/interfaces';
 import ProductFormWrapper from '@/app/shared/FormOfProductFields/ProductFormWrapper';

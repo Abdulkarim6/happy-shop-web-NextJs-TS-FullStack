@@ -4,6 +4,7 @@ import { poppins } from "@/lib/font";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import CustomerBenefits from "../../homeComponents/CustomerBenefits/CustomerBenefits";
+import { categoriesForAllArray } from "@/app/utils/categoriesForAll";
 type typeforcategories = {
     targetAudience: string;
     bannerImg: StaticImageData;
@@ -13,14 +14,14 @@ type typeforcategories = {
 }
 
 type PropTypes = {
-    decodedParams: string[];
-    categoriesByAudience:typeforcategories;
+    targetAudiencePath: string[];
 }
 
-const CategoriesByAudienceComponent = async ({categoriesByAudience, decodedParams}:PropTypes) => {
-  const kidsPath = decodedParams[0]?.toLocaleLowerCase() === "kids" ? true : false;
-  
-  const urlPath = decodedParams?.join("/").toLocaleLowerCase();
+const CategoriesByAudienceComponent = async ({targetAudiencePath}:PropTypes) => {
+  const urlPath = targetAudiencePath?.join("/").toLocaleLowerCase();
+  const categoriesDataForAll = await categoriesForAllArray() as typeforcategories[];
+  const categoriesByAudience = categoriesDataForAll.find( (item) => item.targetAudience.toLowerCase() === urlPath ) as typeforcategories;
+  const kidsPath = targetAudiencePath[0]?.toLocaleLowerCase() === "kids" ? true : false;
   const imageStyle = { border: "1px solid #fff" };
 
     return (

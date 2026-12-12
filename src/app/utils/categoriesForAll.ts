@@ -1,4 +1,4 @@
-import { getCategories } from "./getCategories";
+import { getCategories } from "../../lib/data/categories";
 import { CategoriesForAllType, CategoriesByAudienceType } from "./interfaces";
 import manBannerImg from "../../../public/productsPageBannerImages/man.webp";
 import womenBannerImg from "../../../public/productsPageBannerImages/girl.webp";

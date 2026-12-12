@@ -1,9 +1,14 @@
 import ProductDetails from '@/app/components/productsPageComponents/ProductDetails/ProductDetails';
 import { Product } from '@/app/utils/interfaces';
+import { getProductById } from '@/lib/data/getProductById';
 import Image from 'next/image';
 import React from 'react';
 
-const ProductBlock = async({product} : {product : Product}) => {
+const ProductBlock = async({productId} : {productId : string}) => {
+  let product;
+  if (productId) {
+    product = await getProductById(productId);
+  }
 
     return (
         <div className="px-2 md:px-24 rounded-none bg-slate-100 pt-3 md:pt-5 flex flex-col md:flex-row justify-around gap-3 w-full">
@@ -19,7 +24,7 @@ const ProductBlock = async({product} : {product : Product}) => {
          </div>
      
          <div className="w-full md:w-1/2">
-          <ProductDetails product={product} />
+          <ProductDetails product={product as Product} />
          </div>
        </div>
     );

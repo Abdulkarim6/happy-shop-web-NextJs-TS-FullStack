@@ -2,7 +2,7 @@
 import dbConnect from "@/lib/dbConnect";
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { revalidateTag } from "next/cache";
-import { getProductsByAudience } from "../utils/products";
+import { getProductsByAudience } from "../../lib/data/products";
 import { getNewArrivals } from "../utils/getNewArrivals";
 import { Product } from "../utils/interfaces";
 import { validateProductTextFields } from "./productSchema";

@@ -6,10 +6,7 @@ import { requireAdmin } from "../guards";
 const getCachedOrders = unstable_cache(
   async () => {
     const orders = await dbConnect("orders").find({}).toArray();
-    const res = orders.map((order) => ({
-      ...order,
-      _id: order._id.toString(),
-    }));
+    const res = orders.map((order) => ({ ...order, _id: order._id.toString(), }));
     return res as OrderedDataype[];
   },
   ["allOrders-list"],

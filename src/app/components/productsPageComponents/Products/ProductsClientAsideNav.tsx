@@ -6,12 +6,12 @@ import { useEffect, useState } from "react";
 
 type filterAreaKey = "price" | "size" | "inStock" | "color";
 type GroupPropsTypes = {
-  decodedParams : string[];
+  productsPath : string[];
 };
 
-const ProductsClientAsideNav = ({decodedParams} : GroupPropsTypes) => {
-    const[targetAudience, categorySlug] = decodedParams;
-    const urlPathe = decodedParams.join("/");
+const ProductsClientAsideNav = ({productsPath} : GroupPropsTypes) => {
+    const[targetAudience, categorySlug] = productsPath;
+    const urlPathe = productsPath.join("/");
     const [quantityOfSizes, setQuantityOfSizes] = useState<{ _id: string, quantity: number }[]>([]); 
     
     // state of filters values

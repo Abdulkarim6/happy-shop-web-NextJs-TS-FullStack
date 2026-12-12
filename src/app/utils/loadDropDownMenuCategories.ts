@@ -1,4 +1,4 @@
-import { getCategories } from "./getCategories";
+import { getCategories } from "../../lib/data/categories";
 import { CategoriesForAllType, CategoriesByAudienceType } from "./interfaces";
 
 export const loadDropDownMenuCategories = async () => {

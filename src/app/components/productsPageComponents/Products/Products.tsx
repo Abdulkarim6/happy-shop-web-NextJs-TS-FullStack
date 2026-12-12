@@ -4,14 +4,15 @@ import ProductsClientAsideNav from "./ProductsClientAsideNav";
 
 import DrawerOpenButton from "./DrawerOpenButton";
 import { ProductsPageStatesContextProvider } from "@/app/contexts/productsPageStatesContext/ProductsPageStatesContext";
+import { getProductsByAudience } from "@/lib/data/products";
 
 type GroupPropsTypes = {
-  decodedParams: string[];
-  productsByAudience: Product[];
+  productsPath: string[];
 };
 
-const Products = async ({productsByAudience, decodedParams }: GroupPropsTypes) => {
-  const urlPath = decodedParams?.join("/").toLocaleLowerCase();
+const Products = async ({ productsPath }: GroupPropsTypes) => {
+  const productsByAudience = await getProductsByAudience(productsPath) as Product[];
+  const urlPath = productsPath?.join("/").toLocaleLowerCase();
 
   return (
     <section className="relative">
@@ -23,7 +24,7 @@ const Products = async ({productsByAudience, decodedParams }: GroupPropsTypes) =
 
         <div className="w-full flex items-start gap-2 z-30 relative">
           {/* Filtered Area */}
-          <ProductsClientAsideNav decodedParams={decodedParams} />
+          <ProductsClientAsideNav productsPath={productsPath} />
 
           {/* products display area */}
           <div className="w-full md:w-4/5 px-1 z-10">

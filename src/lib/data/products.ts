@@ -1,6 +1,6 @@
 import dbConnect from "@/lib/dbConnect";
 import { unstable_cache } from "next/cache";
-import { Product } from "./interfaces";
+import { Product } from "../../app/utils/interfaces";
 import { cache } from "react";
 
 export async function getProductsByAudience(decodedParams: string[]) {

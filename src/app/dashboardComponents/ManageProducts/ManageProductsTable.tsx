@@ -1,4 +1,4 @@
-import { getProductsToManage } from '@/app/utils/products';
+import { getProductsToManage } from '@/lib/data/products';
 import ProductsTableClient from './ProductsTableClient';
 
 type Argu = {
