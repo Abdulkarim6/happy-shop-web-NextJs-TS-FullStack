@@ -32,7 +32,6 @@ const Banner = () => {
       <CarouselContent className="">
         {images?.map((image, i) => (
           <CarouselItem key={i}>
-            {/* <div className="relative h-[600px]"> */}
               <Image
                 src={image}
                 alt={`Banner slide ${i + 1}`}
@@ -40,11 +39,7 @@ const Banner = () => {
                 placeholder="blur"
                 sizes="100vw"
                 style={{ width:'100%', height:'auto' }}
-                
-                // fill
-                // style={{ objectFit: "none" }}
               />
-            {/* </div> */}
           </CarouselItem>
         ))}
       </CarouselContent>

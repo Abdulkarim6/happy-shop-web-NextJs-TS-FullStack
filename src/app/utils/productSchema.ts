@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Product } from "../utils/interfaces";
+import { Product } from "./interfaces";
 
 const productSchema1 = z
   .object({

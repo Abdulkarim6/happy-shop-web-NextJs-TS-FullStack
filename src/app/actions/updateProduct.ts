@@ -4,7 +4,7 @@ import { ObjectId } from "mongodb";
 import { revalidateTag } from "next/cache";
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { Product } from "../utils/interfaces";
-import { validateProductTextFields } from "./productSchema";
+import { validateProductTextFields } from "../utils/productSchema";
 import { requireAdmin } from "@/lib/guards";
 
 cloudinary.config({

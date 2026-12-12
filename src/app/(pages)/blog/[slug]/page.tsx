@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { articles } from "../blog";
+import { articles } from "../../../utils/blog";
 import Link from "next/link";
 
 export function generateStaticParams(){

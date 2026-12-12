@@ -1,4 +1,4 @@
-import { articles } from '@/app/(pages)/blog/blog';
+import { articles } from '@/app/utils/blog';
 import { MoveRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,19 +15,16 @@ const OurBlog = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-3">
           {articles?.map((article) => (
             <div key={article.id} className="relative h-[500px] w-full overflow-hidden group">
-              {/* <div className="w-full"> */}
                 <Image
                   src={article.image}
                   alt={article.title} fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="object-cover group-hover:scale-120 transition-transform duration-500"
                 />
-              {/* </div> */}
               <div className="p-5 absolute bottom-0 left-5 md:left-8 bg-white">
                 <h3 className="text-lg font-semibold mb-2 text-gray-800">
                   {article?.title}
                 </h3>
-                {/* holds first p tag */}
                 <p className="text-gray-600 text-sm mb-3">{article?.blog?.find(a => a.type === 'p')?.text?.slice(0, 80)}...</p>
                 <Link
                   href={`/blog/${article?.link}`}

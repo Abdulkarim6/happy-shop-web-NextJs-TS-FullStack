@@ -5,7 +5,7 @@ import { revalidateTag } from "next/cache";
 import { getProductsByAudience } from "../../lib/data/products";
 import { getNewArrivals } from "../utils/getNewArrivals";
 import { Product } from "../utils/interfaces";
-import { validateProductTextFields } from "./productSchema";
+import { validateProductTextFields } from "../utils/productSchema";
 import { requireAdmin } from "@/lib/guards";
 
 cloudinary.config({

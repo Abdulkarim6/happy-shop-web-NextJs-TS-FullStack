@@ -18,7 +18,6 @@ const StylishLooks = () => {
         - Stylish Looks -
       </h2>
 
-      {/* Masonry-style grid */}
       <div className="grid grid-flow-col grid-rows-10 h-[60vh] md:h-[80vh] w-[96%] md:w-[90%] lg:w-[85%] mx-auto">
       {
         images?.map(img => 
