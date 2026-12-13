@@ -12,7 +12,7 @@ export const deleteProduct = async(id:string) => {
 
       if (res.deletedCount === 1) {
         revalidateTag("products");
-        revalidateTag("newArrivals");
+        revalidateTag("newArrivalProducts");
         return { status: true, message: "Deleted successfully!" };
       }
 

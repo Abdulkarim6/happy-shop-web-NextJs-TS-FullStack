@@ -12,7 +12,7 @@ export const addReview = async(review:review) => {
     try {
         const session = await auth();
 
-        if (!session?.user) return {error: "UNAUTHORIZED. Please Login"}
+        if (!session?.user) return {error: "UNAUTHORIZED. Please Login!"}
 
         const payload = {
           ...review,

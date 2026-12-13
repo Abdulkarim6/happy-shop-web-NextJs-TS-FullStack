@@ -1,6 +1,9 @@
 import Image from "next/image";
 import { articles } from "../../../utils/blog";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+
+export const dynamicParams = false;
 
 export function generateStaticParams(){
   return articles?.map((article) => ({slug: article?.link}))
@@ -10,7 +13,8 @@ const page = async ({params}:{params: Promise<{slug:string}>}) => {
     const { slug } = await params;
 
     const blog = articles?.find(article => article.link === slug);
-   
+    if (!blog) notFound();
+
     return (
       <section className="w-full md:w-[90%] lg:w-[80%] p-0.5 lg:p-3 flex flex-col-reverse lg:flex-row mx-auto">
         {/* Side Navber for all blog*/}

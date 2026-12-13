@@ -70,7 +70,7 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
 
       if(res.acknowledged){
         revalidateTag("products"),
-        revalidateTag("newArrivals"),
+        revalidateTag("newArrivalProducts"),
         void Promise.all([
           getProductsByAudience([targetAudience, categorySlug]),
           getNewArrivals()

@@ -1,15 +1,13 @@
 import { UserType } from '@/app/utils/interfaces';
 import UsersTable from './UsersTable';
-import dbConnect from '@/lib/dbConnect';
+import { getUsers } from '@/lib/data/users';
 
 const Users = async() => {
-   const collection = dbConnect("users");
-   const res = await collection.find().project({password:0}).toArray();
-   const users = res?.map((r) => ({ ...r, _id: r._id.toString() }));
+  const { data } =  await getUsers();
    
-    return (
-      <UsersTable users={users as UserType[]}/>
-    );
+  return (
+    <UsersTable users={data as UserType[]}/>
+  );
 };
 
 export default Users;

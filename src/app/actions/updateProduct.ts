@@ -76,7 +76,7 @@ export const updateProduct = async(prevState:InitialStateType, formData : FormDa
       if (res?.acknowledged) {
         revalidateTag(`product-${productId}`);
         revalidateTag("products");
-        revalidateTag("newArrivals");
+        revalidateTag("newArrivalProducts");
         return { acknowledged: res?.acknowledged, message: "Modified Product Successfully" };
       }
 
