@@ -3,10 +3,10 @@ import dbConnect from "@/lib/dbConnect";
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { revalidateTag } from "next/cache";
 import { getProductsByAudience } from "../../lib/data/products";
-import { getNewArrivals } from "../utils/getNewArrivals";
 import { Product } from "../utils/interfaces";
 import { validateProductTextFields } from "../utils/productSchema";
 import { requireAdmin } from "@/lib/guards";
+import { getNewArrivalProducts } from "@/lib/data/newArrivalProducts";
 
 cloudinary.config({
   cloud_name:process.env.CLOUDINARY_CLOUD_NAME,
@@ -73,7 +73,7 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
         revalidateTag("newArrivalProducts"),
         void Promise.all([
           getProductsByAudience([targetAudience, categorySlug]),
-          getNewArrivals()
+          getNewArrivalProducts()
         ]);
 
         return { acknowledged: res?.acknowledged, message:"Added Successfully" }

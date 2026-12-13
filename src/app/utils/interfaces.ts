@@ -68,14 +68,13 @@ export interface UserType{
 export type OrderedDataype = {
   _id?: string;
   status:string;
-  buyerId?:string;
   productId: string;
   productName: string;
-  productImg: string;
   productQuantity: number;
   productQsize: string;
   productPrice: number;
-  buyerEmail?:string
+  buyerEmail:string
+  productImg: string;
 };
 
 export const Toast = Swal.mixin({

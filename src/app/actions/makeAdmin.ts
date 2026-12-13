@@ -2,7 +2,6 @@
 import dbConnect from "@/lib/dbConnect";
 import { requireAdmin } from "@/lib/guards";
 import { ObjectId } from "mongodb";
-import { revalidateTag } from "next/cache";
 
 export const makeAdmin = async (id: string) => {
   try {
@@ -14,7 +13,6 @@ export const makeAdmin = async (id: string) => {
     const res = await collection.updateOne(query,payload );
 
     if (res.acknowledged && res.modifiedCount > 0) {
-      revalidateTag("users");
       return { status: true, message: "Made Admin Successfully"};
     };
 

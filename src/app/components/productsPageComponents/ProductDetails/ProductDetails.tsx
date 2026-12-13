@@ -1,18 +1,11 @@
 "use client";
 import { useState } from "react";
-import { Product, Toast } from "@/app/utils/interfaces";
+import { Product } from "@/app/utils/interfaces";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus } from "lucide-react";
-import { addToBag } from "@/app/actions/addProductToBag";
-import { usePathname } from "next/navigation";
-import { useRouter } from "next/navigation";
-import { useCart } from "@/app/hooks/useCart";
+import { useAddToBag } from "@/app/hooks/useAddToBag";
 
 const ProductDetails = ({product} : {product : Product}) => {
-    const { refreshCart } = useCart();
-    const pathname = usePathname();
-    const router = useRouter();
-    const [addToBagProcessing, setAddToBagProcessing] = useState<boolean>(false);
     const [orderQuantity, setorderQuantity] = useState<number>(1);
     const [selectedSizeOfProduct, setSelectedSizeOfProduct] = useState<string>("");
 
@@ -26,43 +19,13 @@ const ProductDetails = ({product} : {product : Product}) => {
       }
     };
 
-    const handleAddToBag = async(product:Product) =>{
-      setAddToBagProcessing(true);
-      const payload = {
-       status:"Pending",
-       productId: product?._id as string,
-       productName: product?.productName,
-       productImg:product?.image,
-       productQuantity: orderQuantity,
-       productQsize: selectedSizeOfProduct,
-       productPrice: product?.price,
-      };
-
-      const res = await addToBag(payload);
-      if(res.acknowledged) await refreshCart();
-      if (res?.error === "UNAUTHORIZED") {
-        router.push(
-          `/account/auth?mode=login&callbackUrl=${encodeURIComponent(pathname)}`
-        );
-      } else if (res?.acknowledged) {
-        Toast.fire({
-          icon: "success",
-          title: "Succesfully added to the Bag",
-        });
-      } else {
-        Toast.fire({
-          icon: "error",
-          title: "Faild to add to the Bag",
-        });
-      }
-      setAddToBagProcessing(false);
-    }
+    const { handleAddToBag, sizeError, quantityError, addToBagProcessing } = useAddToBag();
     
     return (
       <div className="py-5 px-1">
         <h2 className="text-2xl">{product?.productName}</h2>
         <h4 className="text-lg my-5">TK {product?.price}.00</h4>
-        <div className="flex items-center justify-between gap-2 w-full">
+        <div className="flex items-start justify-between gap-2 w-full">
           <div className="flex flex-col w-2/5 md:w-1/3">
             <label className="text-start">Quantity: </label>
             <div className="flex justify-between p-1 border-2 border-gray-400 h-8 md:h-10 rounded">
@@ -75,6 +38,7 @@ const ProductDetails = ({product} : {product : Product}) => {
                  type="text"/>
               <Plus onClick={() => handleOrderQuantityControll("plus")} className="cursor-pointer"/>
             </div>
+            { quantityError && <p className="text-sm text-red-500 font-semibold">{quantityError}</p>}
           </div>
           <div className="flex flex-col w-3/5 md:w-2/3">
             <label className="text-start">Size:</label>
@@ -90,6 +54,7 @@ const ProductDetails = ({product} : {product : Product}) => {
                   <option key={id} value={size}>{size}</option>
                 )}
             </select>
+            { sizeError && <p className="text-sm text-red-500 font-semibold">{sizeError}</p>}
           </div>
         </div>
 
@@ -114,9 +79,9 @@ const ProductDetails = ({product} : {product : Product}) => {
             <span>{product?.rating}</span>
         </div>
         <Button disabled={addToBagProcessing || product?.inStock <= 0} 
-          onClick={() => handleAddToBag(product)}
+          onClick={() => handleAddToBag(product, selectedSizeOfProduct, orderQuantity)}
           buttonSize="sm" type="submit" className="w-full rounded-none text-black hover:text-white bg-inherit hover:bg-orange-400 p-4 border-[1px] border-solid border-black mt-2">
-          ADD TO BAG
+          {addToBagProcessing ? "Adding..." : "Add to Bag"}
         </Button>
       </div>
     );

@@ -1,3 +1,4 @@
+import "server-only";
 import { auth } from "@/auth";
 import { unstable_cache } from "next/cache";
 import dbConnect from "../dbConnect";

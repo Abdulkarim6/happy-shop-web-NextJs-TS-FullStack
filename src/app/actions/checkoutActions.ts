@@ -117,6 +117,8 @@ export async function updateOrderQuantity(orderId: string, updatedOrderQuantity:
     const res = await collection.updateOne(query, payload);
 
     if (res.matchedCount !== 1) return { success: false, message: "Order not found" };
+    if(res.acknowledged && res.modifiedCount === 1) revalidateTag("allOrders");
+    
     return { success: true, message: "Item Updated Successfully" };
 
   } catch (error) {

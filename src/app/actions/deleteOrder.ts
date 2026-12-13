@@ -22,7 +22,7 @@ export const deleteOrder = async(orderdProduct:OrderedDataype) =>{
       const res = await collection.deleteOne(query);
 
       if (res?.acknowledged) {
-        revalidateTag("orders");
+        revalidateTag("allOrders");
       }
 
       return {

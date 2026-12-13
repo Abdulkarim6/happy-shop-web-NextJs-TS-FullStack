@@ -1,26 +1,20 @@
-"use client"
-import { addToBag } from "@/app/actions/addProductToBag";
-import { Product, Toast } from "@/app/utils/interfaces";
+"use client";
+import { Product } from "@/app/utils/interfaces";
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, } from "@/components/ui/dialog"
 import { Eye, Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { usePathname } from "next/navigation";
-import { useRouter } from "next/navigation";
-import { useCart } from "@/app/hooks/useCart";
+import { useAddToBag } from "@/app/hooks/useAddToBag";
 
 type propsTypes = {
   product: Product;
 };
+
 const QuickViewDialog = ({product} : propsTypes) => {
-    const {refreshCart} = useCart();
     const [orderQuantity, setorderQuantity] = useState<number>(1);
     const [selectedSizeOfProduct, setSelectedSizeOfProduct] = useState<string>("");
-    const [addToBagProcessing, setAddToBagProcessing] = useState<boolean>(false);
-    // console.log(orderQuantity);
-    const [error, setError] = useState<string>("");
 
     const handleOrderQuantityControll = (param : "plus" | "minus") =>{
       if (param === "plus") {
@@ -32,47 +26,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
       }
     };
 
-    const pathname = usePathname();
-    const router = useRouter();
-    const handleAddToBag = async (product: Product) => {
-      if (!selectedSizeOfProduct) {
-        setError("select a size");
-        return;
-      }else{
-        setError("");
-      }
-
-      setAddToBagProcessing(true);
-      const payload = {
-        status:"Pending",
-        productId: product?._id as string,
-        productName: product?.productName,
-        productImg: product?.image,
-        productQuantity: orderQuantity,
-        productQsize: selectedSizeOfProduct,
-        productPrice: product?.price,
-      };
-
-      const res = await addToBag(payload);
-      if(res.acknowledged) await refreshCart();
-      
-      if (res?.error === "UNAUTHORIZED") {
-        router.push(
-          `/account/auth?mode=login&callbackUrl=${encodeURIComponent(pathname)}`
-        );
-      } else if (res?.acknowledged) {
-        Toast.fire({
-          icon: "success",
-          title: "Succesfully added to the Bag",
-        });
-      } else {
-        Toast.fire({
-          icon: "error",
-          title: "Faild to add to the Bag",
-        });
-      }
-      setAddToBagProcessing(false);
-    };
+    const { handleAddToBag, sizeError, quantityError, addToBagProcessing } = useAddToBag();
 
     return (
         <section>
@@ -109,6 +63,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
                                type="text"/>
                             <Plus onClick={() => handleOrderQuantityControll("plus")} className="cursor-pointer"/>
                           </div>
+                          { quantityError && <p className="text-sm text-red-500 font-semibold">{quantityError}</p>}
                         </div>
                         <div className="flex flex-col w-3/5 md:w-2/3">
                           <label className="text-start">Size:</label>
@@ -122,7 +77,7 @@ const QuickViewDialog = ({product} : propsTypes) => {
                                <option key={id} value={size}>{size}</option>
                             )}
                           </select>
-                          { error && <p className="text-sm text-red-500 font-semibold">{error}</p>}
+                          { sizeError && <p className="text-sm text-red-500 font-semibold">{sizeError}</p>}
                         </div>
                       </div>
                    </DialogHeader>
@@ -131,9 +86,9 @@ const QuickViewDialog = ({product} : propsTypes) => {
                   <DialogFooter className="flex !flex-col mt-10 gap-2">
                     <Link href={`/productDetail/${product?._id}`} className="w-full rounded-none h-7 md:h-10 text-black hover:text-white bg-inherit hover:bg-black p-0 md:p-2 text-center font-semibold border border-black">VIEW DETAILS</Link>
                     <Button disabled={addToBagProcessing} 
-                    onClick={() => handleAddToBag(product)}
+                     onClick={() => handleAddToBag(product, selectedSizeOfProduct, orderQuantity)}
                     buttonSize="sm" type="submit" className="w-full rounded-none text-black hover:text-white bg-inherit hover:bg-orange-400 p-4 border-[1px] border-solid border-black mt-2">
-                      ADD TO BAG
+                     {addToBagProcessing ? "Adding..." : "Add to Bag"}
                     </Button>
                   </DialogFooter>
                 </div>

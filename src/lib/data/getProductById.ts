@@ -1,3 +1,4 @@
+import "server-only";
 import { ObjectId } from "mongodb";
 import { unstable_cache } from "next/cache";
 import dbConnect from "@/lib/dbConnect";

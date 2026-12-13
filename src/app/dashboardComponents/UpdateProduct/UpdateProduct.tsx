@@ -1,5 +1,3 @@
-import React from 'react';
-// import UpdateProductClient from './UpdateProductClient';
 import { getCategories } from '@/lib/data/categories';
 import { getProductById } from '@/lib/data/getProductById';
 import { Product } from '@/app/utils/interfaces';

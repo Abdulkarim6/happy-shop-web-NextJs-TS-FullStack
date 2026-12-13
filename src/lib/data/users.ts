@@ -1,3 +1,4 @@
+import "server-only";
 import { UserType } from "@/app/utils/interfaces";
 import dbConnect from "../dbConnect";
 import { requireAdmin } from "../guards";

@@ -1,63 +1,76 @@
-"use server"
+"use server";
 import dbConnect from "@/lib/dbConnect";
-import { OrderedDataype } from "../utils/interfaces";
 import { auth } from "@/auth";
+import { revalidateTag } from "next/cache";
+import { ObjectId } from "mongodb";
 
-type OrderResponseType = {
-  acknowledged?: boolean,
-  modifiedCount?: number,
-  upsertedId?: string | null,
-  upsertedCount?: number,
-  matchedCount?: number,
-  error?:string
+type ArgumentType = {
+  productId: string;
+  productQuantity: number;
+  productQsize: string;
+  productImg: string;
+};
+
+type ProjectionResType = {
+  price: number,
+  productName:string
 }
 
-export const addToBag = async (orderedData:OrderedDataype) => {
+export const addToBag = async (payload: ArgumentType) => {
   try {
     const session = await auth();
-    
-    if (!session) {
-      const res: OrderResponseType = { error: "UNAUTHORIZED" };
-      return res;
-    }
-
     const buyerEmail = session?.user?.email;
-    const buyerId = session?.user?.provider === "credentials" ? session?.user.credentialsUserId : session?.user.providerAccountId;
     
-    const productId = orderedData.productId;
-    const productPrice = orderedData.productPrice;
-    const { productQuantity, ...otherData } = orderedData;
+    if (!buyerEmail) { return {success: false, error: "UNAUTHORIZED. Please Login first!" }; }
+    
+    const productsCollection = dbConnect("products");
+    const validityQuery = { _id: new ObjectId(payload.productId) };
+    const product = await productsCollection.findOne<ProjectionResType>(validityQuery, { projection:{ price:1, productName:1}});
 
-    const payload = { ...otherData, buyerEmail, buyerId};
+    if (!product) return { success: false, error: "PRODUCT_NOT_FOUND" };
+
+    const {productId, productQsize, productQuantity, productImg} = payload;
+
+    const orderData = {
+      status:"Pending",
+      buyerEmail,
+      productPrice: product.price,
+      productName: product.productName,
+      productId,
+      productQsize,
+      productImg
+    };
 
     const collection = dbConnect("orders");
-    const query = { 
-      buyerId, buyerEmail, productId, productPrice
-    };
+    const query = { buyerEmail, productId, productQsize, productPrice: product.price };
 
     const res = await collection.updateOne(
       query,
       {
-        $inc: { productQuantity: orderedData.productQuantity },
-        $setOnInsert: payload,
+        $inc: { productQuantity: productQuantity },
+        $setOnInsert: orderData,
       },
       {
         upsert: true,
       }
-    );
+      );
+      console.log(res);
+ 
+      if (res.acknowledged) {
+        revalidateTag("allOrders");
+      }
 
-    const resSerialize: OrderResponseType = {
-      acknowledged: res?.acknowledged,
-      upsertedId: res?.upsertedId?.toString() || null,
-    };
+      if(res.acknowledged && res.upsertedCount === 1 ){
+        return { success: true, message: "You added item to your bag!" };
+      }
 
-    return resSerialize;
+      if(res.acknowledged && res.matchedCount === 1 && res.matchedCount === 1 ){
+        return {success : true, message:"Item updated successfully!"}
+      }
+  
+      return { success: false, error: "Faild to add item. Try Again!" };
 
   } catch (error) {
-    const res:OrderResponseType = {
-      acknowledged: false,
-      upsertedId: null,
-    };
-    return res;
+    return { success: false, error: "Something went wrong. Try Again!" };
   }
 };

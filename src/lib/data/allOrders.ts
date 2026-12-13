@@ -1,3 +1,4 @@
+import "server-only";
 import { unstable_cache } from "next/cache";
 import dbConnect from "../dbConnect";
 import { OrderedDataype } from "@/app/utils/interfaces";
@@ -12,6 +13,7 @@ const getCachedOrders = unstable_cache(
   ["allOrders-list"],
   {
     tags: ["allOrders"],
+    revalidate: 3600, 
   }
 );
 
