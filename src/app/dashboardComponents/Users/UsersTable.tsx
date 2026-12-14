@@ -25,16 +25,13 @@ export default function UsersTable({ users }: { users: UserType[] }) {
         confirmButtonText: "Yes, delete it!", showLoaderOnConfirm:true,
         allowOutsideClick: () => !Swal.isLoading(),
         preConfirm: async () => {
-        try {
           const response = await deleteUser(userId);
           return response;
-        } catch (error) {
-          Swal.showValidationMessage("Request failed. Please try again.");
-        }},
+        },
       });
   
       if (result.isConfirmed && result.value) {
-        if (result.value.status) {
+        if (result.value.status === true) {
           Swal.fire("Success!", result.value.message, "success");
         } else {
           Swal.fire("Error!", result.value.message, "error");
@@ -49,17 +46,13 @@ export default function UsersTable({ users }: { users: UserType[] }) {
       confirmButtonText: "Yes!", cancelButtonText: "No!", showLoaderOnConfirm: true,
       allowOutsideClick: () => !Swal.isLoading(), 
       preConfirm: async () => {
-        try {
           const response = await makeAdmin(userId);
           return response;
-        } catch (error) {
-          Swal.showValidationMessage("Request failed. Please try again.");
-        }
       },
     });
   
     if (result.isConfirmed && result.value) {
-      if (result.value.status) {
+      if (result.value.status === true) {
         Swal.fire("Success!", result.value.message, "success");
       } else {
         Swal.fire("Error!", result.value.message, "error");

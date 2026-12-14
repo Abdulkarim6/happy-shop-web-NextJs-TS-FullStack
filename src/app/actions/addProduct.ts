@@ -69,8 +69,8 @@ export const addProduct = async(prevState:InitialStateType, formData : FormData)
       const res = await collection.insertOne(finalData);
 
       if(res.acknowledged){
-        revalidateTag("products"),
-        revalidateTag("newArrivalProducts"),
+        revalidateTag("products");
+        revalidateTag("newArrivalProducts");
         void Promise.all([
           getProductsByAudience([targetAudience, categorySlug]),
           getNewArrivalProducts()

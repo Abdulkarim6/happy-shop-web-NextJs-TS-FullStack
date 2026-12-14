@@ -12,7 +12,7 @@ const AuthDropdownMenu = () => {
     try {
     setIsLoggingOut(true);
     await signOut({ callbackUrl: "/" });
-  } catch (error) {
+  } catch {
     setIsLoggingOut(false);
   }
   };

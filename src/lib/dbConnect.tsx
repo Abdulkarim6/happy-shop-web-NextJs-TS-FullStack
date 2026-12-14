@@ -14,18 +14,3 @@ const client =
 export default function dbConnect(collectionName: string) {
 return client.db("happyShop").collection(collectionName);
 };
-
-// import { MongoClient, ServerApiVersion } from "mongodb";
-// function dbConnect(collectionName : string){
-
-//     const client = new MongoClient(uri, {
-//       serverApi: {
-//         version: ServerApiVersion.v1,
-//         strict: true,
-//         deprecationErrors: true,
-//       },
-//     });
-
-//   return client.db("happyShop").collection(collectionName);
-// }
-// export default dbConnect;

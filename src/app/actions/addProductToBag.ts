@@ -22,6 +22,7 @@ export const addToBag = async (payload: ArgumentType) => {
     const buyerEmail = session?.user?.email;
     
     if (!buyerEmail) { return {success: false, error: "UNAUTHORIZED. Please Login first!" }; }
+    const buyerId = session?.user?.provider === "credentials" ? session?.user.credentialsUserId : session?.user.providerAccountId;
     
     const productsCollection = dbConnect("products");
     const validityQuery = { _id: new ObjectId(payload.productId) };
@@ -38,11 +39,12 @@ export const addToBag = async (payload: ArgumentType) => {
       productName: product.productName,
       productId,
       productQsize,
-      productImg
+      productImg,
+      buyerId
     };
 
     const collection = dbConnect("orders");
-    const query = { buyerEmail, productId, productQsize, productPrice: product.price };
+    const query = {buyerId, buyerEmail, productId, productQsize, productPrice: product.price };
 
     const res = await collection.updateOne(
       query,
@@ -71,6 +73,7 @@ export const addToBag = async (payload: ArgumentType) => {
       return { success: false, error: "Faild to add item. Try Again!" };
 
   } catch (error) {
+    console.log("Something went wrong: ", error); 
     return { success: false, error: "Something went wrong. Try Again!" };
   }
 };

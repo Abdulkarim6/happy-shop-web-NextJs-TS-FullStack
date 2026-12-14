@@ -3,8 +3,7 @@ import { ChevronDownIcon, CircleUserRound } from "lucide-react";
 import Link from "next/link";
 import AuthDropdownMenu from "./AuthDropdownMenu";
 
-const AuthMenu = async() => {
-  
+const AuthMenu = () => {
   const navigationMenuLink = `text-base lg:text-lg font-medium !px-2 !py-1 lg:!px-4 lg:!py-2`;
   
   return (

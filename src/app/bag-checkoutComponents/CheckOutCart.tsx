@@ -1,4 +1,4 @@
-import { AddressType, OrderedDataype, Toast } from '../utils/interfaces';
+import { OrderedDataype, Toast } from '../utils/interfaces';
 
 type Props = {
   myOrders: OrderedDataype[];

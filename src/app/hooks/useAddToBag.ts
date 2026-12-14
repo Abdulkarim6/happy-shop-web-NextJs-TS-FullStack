@@ -65,7 +65,7 @@ export const useAddToBag = () => {
         });
       }
       
-    } catch (error) {
+    } catch {
       Toast.fire({
         icon: "error",
         title: "Something went wrong!",

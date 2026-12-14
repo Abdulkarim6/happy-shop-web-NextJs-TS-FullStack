@@ -1,7 +1,5 @@
 "use server"
 import bcrypt from "bcryptjs";
-
-
 import dbConnect from "@/lib/dbConnect"
 import { AuthActionReturnType } from "../authFormComponents/SubmitButton";
 
@@ -14,7 +12,7 @@ export interface UserData {
 
 export const postNewRegisterUser = async (payload : UserData) => {
     try {
-        const usersCollection = await dbConnect("users");
+        const usersCollection = dbConnect("users");
         const {email, password} = payload;
         const query = {email : email}
     

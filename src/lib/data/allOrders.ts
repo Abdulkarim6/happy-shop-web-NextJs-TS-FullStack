@@ -22,8 +22,7 @@ export const getAllOrders = async (): Promise<OrderedDataype[]> => {
     await requireAdmin();
 
     return await getCachedOrders();
-  } catch (error) {
-    console.error("Failed to fetch orders:", error);
+  } catch {
     return [];
   }
 };

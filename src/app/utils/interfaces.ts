@@ -73,7 +73,8 @@ export type OrderedDataype = {
   productQuantity: number;
   productQsize: string;
   productPrice: number;
-  buyerEmail:string
+  buyerEmail:string;
+  buyerId?:string;
   productImg: string;
 };
 

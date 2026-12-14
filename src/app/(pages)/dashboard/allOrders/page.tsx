@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import OrdersManageTable from "@/app/dashboardComponents/OrdersManageTable/OrdersManageTable";
 import { getAllOrders } from "@/lib/data/allOrders";
 

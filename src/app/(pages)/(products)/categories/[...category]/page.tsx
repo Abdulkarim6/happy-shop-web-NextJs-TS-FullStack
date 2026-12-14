@@ -3,6 +3,10 @@ import CategoriesByAudienceComponent from "@/app/components/productsPageComponen
 import { notFound } from "next/navigation";
 import ProductBlock from "@/app/components/productsPageComponents/ProductDetails/ProductBlock";
 
+export function generateStaticParams() {
+  return [];
+}
+
 const page = async ({ params, }: { params: Promise<{ category: string[] }>; }) => {
   const { category:path } = await params;
   
