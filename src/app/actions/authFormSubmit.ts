@@ -5,8 +5,6 @@ import { UserData, postNewRegisterUser } from "./postNewRegisterUser";
 import { AuthError } from "next-auth";
 
 export const authFormSubmit = async ( mode: "login" | "register",callbackUrl: string | undefined, formData: FormData ) => {
-  console.log('from server', callbackUrl);
-  
   const session = await auth();
 
     // 1. If user loggedIn, return from here
@@ -43,7 +41,6 @@ export const authFormSubmit = async ( mode: "login" | "register",callbackUrl: st
     // 4. Login user logic
     if (mode === "login" && !session?.user?.email) {
       try {
-        console.log("log from server inside the login block.", "time:", new Date().toLocaleString());
         //  await signIn("credentials", { email, password, redirectTo: callbackUrl ?? "/" });
         await signIn("credentials", { email, password, redirect: false });
         return { acknowledged: true, message: "Login successful" };

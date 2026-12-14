@@ -15,7 +15,7 @@ export default auth((req) => {
     );
   }
 
-  if (isLoggedIn && isAdminRoute && role !== "admin") {
+  if (isLoggedIn && isAdminRoute && role !== "admin" && role !== "demoAdmin") {
     return NextResponse.redirect(new URL("/", origin));
   }
 

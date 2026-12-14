@@ -6,7 +6,8 @@ import { revalidateTag } from "next/cache";
 
 export const deleteProduct = async(id:string) => {
     try {
-      await requireAdmin();
+      const isAdmin = await requireAdmin();
+    if (isAdmin?.demoAdmin as boolean) return {status: false, message: "Permission restricted for Demo Admin!"};
       const collection = dbConnect("products");
       const res = await collection.deleteOne({ _id: new ObjectId(id) });
 

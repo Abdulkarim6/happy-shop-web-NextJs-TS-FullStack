@@ -10,7 +10,10 @@ type review = {
  };
 
 export const addReview = async(review:review) => {
-    try {
+  try {
+      const session = await auth();
+      if (!session?.user) return {error: "UNAUTHORIZED. Please Login!"}
+      
       const schema = z.object({
         rating: z.number().int().min(1).max(5),
         review: z.string().trim().min(3).max(500),
@@ -19,8 +22,6 @@ export const addReview = async(review:review) => {
       const parsed = schema.safeParse(review);
       if (!parsed.success) return { error: "INVALID_INPUT" };
 
-      const session = await auth();
-      if (!session?.user) return {error: "UNAUTHORIZED. Please Login!"}
       const payload = {
         ...review,
         customerName: session?.user?.name,

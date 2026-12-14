@@ -1,11 +1,10 @@
 "use client"
 import { Button } from "@/components/ui/button";
-// import { useFormState, useFormStatus } from "react-dom";
-// import { useActionState, useEffect, useState } from "react";
 import { authFormSubmit } from "../actions/authFormSubmit";
 import { Toast } from "../utils/interfaces";
 import { redirect, useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
+import { useSession } from "next-auth/react";
 
 export type AuthActionReturnType = {
   message?: string | null;
@@ -20,6 +19,7 @@ type PropsType = {
 };
 
 const SubmitButton = ({mode, callbackUrl}:PropsType) => {
+  const { update } = useSession();
   
   const isRegisterPage = mode === "register";
   const router = useRouter();
@@ -55,7 +55,8 @@ const SubmitButton = ({mode, callbackUrl}:PropsType) => {
     if(mode === "login"){
      if (res?.acknowledged) {
         try {
-          router.refresh()
+         await update();
+         router.refresh()
         } finally {
           Toast.fire({
             icon: "success",

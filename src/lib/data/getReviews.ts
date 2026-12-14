@@ -1,7 +1,7 @@
 import "server-only";
 import dbConnect from "@/lib/dbConnect";
 import { unstable_cache } from "next/cache";
-import { ReviewType } from "./interfaces";
+import { ReviewType } from "../../app/utils/interfaces";
 
 // If an error occurs, the data will not be cached. The error will caught in cache block
 const fetchCachedReviews = unstable_cache(

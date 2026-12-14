@@ -19,7 +19,9 @@ type InitialStateType = { message: string, acknowledged: boolean, insertedId?: s
 export const addProduct = async(prevState:InitialStateType, formData : FormData) =>{
   let publicId = null;
   try {
-    await requireAdmin();
+    const isAdmin = await requireAdmin();
+    if (isAdmin?.demoAdmin as boolean) return {acknowledged: false, message: "Permission restricted for Demo Admin!"};
+
     const targetAudience = formData.get("targetAudience") as string;
     const categorySlug = formData.get("categorySlug") as string;
     const size = formData.get("size") as string | null;

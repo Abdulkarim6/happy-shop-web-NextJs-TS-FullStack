@@ -15,10 +15,12 @@ cloudinary.config({
 
 type InitialStateType = {  message: string, acknowledged: boolean };
 
-export const updateProduct = async(prevState:InitialStateType, formData : FormData) => {
+export const updateProduct = async(_prevState:InitialStateType, formData : FormData) => {
   let newImgPublicId: string = "";
     try {
-      await requireAdmin();
+      const isAdmin = await requireAdmin();
+      if (isAdmin?.demoAdmin as boolean) return {acknowledged: false, message: "Permission restricted for Demo Admin!"};
+
       const targetAudience = formData.get("targetAudience") as string;
       const categorySlug = formData.get("categorySlug") as string;
       const size = formData.get("size") as string | null;
@@ -92,6 +94,9 @@ export const updateProduct = async(prevState:InitialStateType, formData : FormDa
 
       if (error instanceof Error && error.message === "FORBIDDEN") {
         return { acknowledged: false, message: "You do not have permission!" };
+      }
+       if (error instanceof Error && error.message === "DEMO_RESTRICTED") {
+        return { acknowledged: false, message: "Permission restricted for Demo Admin!" };
       }
       return { acknowledged: false, message: "Something went wrong!" };
     }

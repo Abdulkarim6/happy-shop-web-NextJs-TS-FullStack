@@ -7,12 +7,8 @@ import { auth } from "@/auth";
 export const deleteOrder = async(orderdProduct:OrderedDataype) =>{
     try {
       const session = await auth();
-      if(!session?.user?.email){
-        return {
-          acknowledged: false,
-          message: "UNAUTHORIZED",
-        };
-      }
+      if(!session?.user?.email){ return { acknowledged: false, message: "UNAUTHORIZED", } }
+
       const query = {
         buyerEmail: session?.user?.email,
         productId: orderdProduct?.productId,

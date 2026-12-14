@@ -5,7 +5,8 @@ import { ObjectId } from "mongodb";
 
 export const makeAdmin = async (id: string) => {
   try {
-    await requireAdmin();
+    const isAdmin = await requireAdmin();
+    if (isAdmin?.demoAdmin as boolean) return {status: false, message: "Permission restricted for Demo Admin!"};
   
     const collection = dbConnect("users");
     const query = { _id: new ObjectId(id) };

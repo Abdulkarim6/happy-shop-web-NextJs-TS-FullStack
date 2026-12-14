@@ -2,7 +2,7 @@ import { ReviewType } from "@/app/utils/interfaces";
 import { Rating } from "./Rating";
 import { poppins } from "@/lib/font";
 import Link from "next/link";
-import { getReviews } from "@/app/utils/getReviews";
+import { getReviews } from "@/lib/data/getReviews";
 
 const Testimonials = async({path}:{path:string}) => {
     const {reviews} = await getReviews();
